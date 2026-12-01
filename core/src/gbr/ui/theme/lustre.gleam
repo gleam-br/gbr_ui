@@ -411,6 +411,14 @@ pub fn p(theme, attributes, elements) {
   to_lustre(theme, attributes, elements, h.p)
 }
 
+pub fn small(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.small)
+}
+
+pub fn strong(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.strong)
+}
+
 //
 // -- Imagem
 //
