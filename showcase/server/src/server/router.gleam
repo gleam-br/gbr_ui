@@ -30,9 +30,6 @@ pub fn handle_request(req: Request, ctx: web.Context) -> Response {
     ["security", "login"] -> autenticacao.login(ctx, req)
     ["security", "login", "refresh", ..rest] ->
       autenticacao.refresh(ctx, req, rest)
-    //
-    // --- Geral: Portifólio
-    //
     _ -> wisp.not_found()
   }
 }

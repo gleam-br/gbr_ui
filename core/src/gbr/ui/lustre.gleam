@@ -384,7 +384,17 @@ pub fn p(theme, attributes, elements) {
   to_lustre(theme, attributes, elements, h.p)
 }
 
-// --- Imagem -----------------------------------------------------------------
+pub fn small(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.small)
+}
+
+pub fn strong(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.strong)
+}
+
+//
+// -- Imagem
+//
 
 pub fn img(
   theme: UITheme(UILustre),
