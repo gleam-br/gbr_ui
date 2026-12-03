@@ -1,9 +1,10 @@
 name = "gbr_ui_javascript"
 version = "1.0.0"
+description = "Gleam-BR: UI javascript FFI library"
 target = "javascript"
 gleam = ">=1.17.0"
 
-repository = { type = "github", user = "gleam-br", repo = "gbr_ui", path = "storybook" }
+repository = { type = "github", user = "gleam-br", repo = "gbr_ui", path = "javascript" }
 licences = ["Apache-2.0"]
 links = []
 
