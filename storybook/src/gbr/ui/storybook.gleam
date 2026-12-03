@@ -62,7 +62,7 @@ pub fn decode_field_optional(args, field) {
 type Render(args, context, view, element) =
   fn(args, context, view) -> element
 
-@external(javascript, "../../storybook_ffi.mjs", "do_render")
+@external(javascript, "../../internal/storybook_ffi.mjs", "do_render")
 fn ffi_do_render(mount: f) -> Render(args, context, view, element)
 
 /// Função que monta o componente lustre no storybook.
