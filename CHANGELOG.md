@@ -5,6 +5,59 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-03
+
+### Added
+- Suporte a javascript, localstorage, setTimeout, darkmode e outros by @salespaulo
+- Lustre small e strong by @salespaulo
+- Add from_classes helper for UITheme(UILustre) (ADR-0008) by @salespaulo
+- UIInput with_id by @salespaulo
+- Inclusão do sr_only no input.Checkbox by @salespaulo
+- Optgroup p/ o lustre module by @salespaulo
+- Lustre thead e tbody by @salespaulo
+- Add: GEMINI.md by @salespaulo
+
+### Changed
+- Merge pull request #5 from gleam-br/vrn/1.1.1 by @salespaulo in [#5](https://github.com/gleam-br/gbr_ui/pull/5)
+- Ajustes javascript/gleam.toml by @salespaulo
+- Ajustes no core/gleam.toml by @salespaulo
+- Limpeza e ajustes by @salespaulo
+- Finalizando refatoração geral, testada a solução em produção tudo OK by @salespaulo
+- Merge branch 'main' into vrn/1.1.1 by @salespaulo
+- Finalize submodule [gti-pdv-mvp-001] by @salespaulo
+- Refatoração para seguir padrões de codigo 80 colunas e máx. 600 linhas por arquivo by @salespaulo
+- Controle input p/ números max e min, além de tratamento do valor vazio requerido deve ser maior que zero by @salespaulo
+- Doc by @salespaulo
+- Removido gleam.toml na raiz errado e melhoria na doc by @salespaulo
+- Refatorando estrutura dos diretorios do gbr_ui(core) by @salespaulo
+- Refatorando estrutura de diretórios (namespaces) by @salespaulo
+- AGENT.md by @salespaulo
+- Rename agent.md by @salespaulo
+- Bump vite-plugin-gleam by @salespaulo
+- Update by @salespaulo
+- Update by @salespaulo
+- Implementação da precedencia dos tokens tailwind by @salespaulo
+- Ajustes no token tailwind by @salespaulo
+- Movido docs dir e add: debito tecnicos by @salespaulo
+- Publicação no hexpm como biblioteca by @salespaulo
+- Atualizando roadmap by @salespaulo
+- Melhorando a doc readme e do theme.gleam by @salespaulo
+- V1.1.1 Storybook deve ser uma biblioteca hex e npm by @salespaulo
+- Update changelog by @github-actions[bot]
+
+### Fixed
+- Tamanho dos textos by @salespaulo
+- Correção do proporção do tamanho dos textos by @salespaulo
+- Critical: Removido a duplicação de classes tailwindcss nos elementos by @salespaulo
+- Fix by @salespaulo
+- A11y retornando lustre.Attribute by @salespaulo
+- Setando input vazio value='' by @salespaulo
+
+### Removed
+- Del: removendo arquivos não utilizados by @salespaulo
+- Removendo attribute role do button by @salespaulo
+- Remove unused files by @salespaulo
+
 ## [1.1.0] - 2026-09-30
 
 ### Added
@@ -244,6 +297,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## New Contributors
 * @salespaulo made their first contribution
+[1.1.1]: https://github.com/gleam-br/gbr_ui/compare/v1.1.0..v1.1.1
 [1.1.0]: https://github.com/gleam-br/gbr_ui/compare/v1.0.1..v1.1.0
 [1.0.1]: https://github.com/gleam-br/gbr_ui/compare/v1.0.0..v1.0.1
 [1.0.0]: https://github.com/gleam-br/gbr_ui/compare/v0.0.1..v1.0.0
