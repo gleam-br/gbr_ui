@@ -5,6 +5,9 @@ Esta é uma biblioteca open-source de componentes de interface construída intei
 
 Desenvolvido com ❤️ pela comunidade [Gleam BR](https://github.com/gleam-br).
 
+[![Package Version](https://img.shields.io/hexpm/v/gbr_ui)](https://hex.pm/packages/gbr_ui)
+[![Hex Docs](https://img.shields.io/badge/hex-docs-ffaff3)](https://hexdocs.pm/gbr_ui/)
+
 ---
 
 ## 📦 Estrutura do Monorepo
@@ -15,7 +18,6 @@ Este projeto é um monorepo que contém a biblioteca principal, o motor de hist�
 |---|---|---|
 | **`core/`** | Motor CVA, Design Tokens e Componentes base. | [Ler README](./core/README.md) |
 | **`storybook/`** | Motor de integração FFI entre Lustre e Storybook. | [Ler README](./storybook/README.md) |
-| **`showcase/`** | Aplicação Vite com todas as histórias e testes visuais. | [Ler README](./showcase/README.md) |
 
 ## 🚀 Como Rodar Localmente
 
@@ -28,19 +30,16 @@ gleam deps download
 gleam test
 ```
 
-### Rodando o Storybook (Showcase)
-O showcase contém o Storybook integrado para você visualizar os componentes.
-```bash
-cd showcase
-npm install
-npm run storybook
-```
-
 ## 🤝 Contribuindo
 
 Pull requests são super bem-vindos! Se você é novo no ecossistema Gleam ou quer entender mais sobre o projeto, sinta-se à vontade para perguntar.
 
 Sempre rode `gleam format` antes de commitar e garanta que não haja erros de compilação ou de formatação.
+
+> **Nota para a Equipe:** Para garantir a execução automática do `gleam format` antes de cada commit, configure os hooks do Git localmente. Após clonar o projeto, rode uma única vez na raiz do repositório:
+> ```bash
+> git config core.hooksPath .githooks
+> ```
 
 ## 📄 Licença
 
