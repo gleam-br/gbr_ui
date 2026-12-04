@@ -1,7 +1,6 @@
 //// GBR: UI Title elemento visual.
 
 import gleam/option.{type Option, None, Some}
-import gleam/result
 
 import lustre/attribute
 import lustre/element
@@ -9,7 +8,6 @@ import lustre/element
 import gbr/ui/lustre
 import gbr/ui/lustre/typo
 import gbr/ui/theme
-import gbr/ui/theme/grouped
 
 pub opaque type Model {
   Model(
