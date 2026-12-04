@@ -1,7 +1,6 @@
 //// 🎛️ UI Lustre Button
-//// Olá, aqui temos o módulo que permite mostrarmos botões na tela utilizando
-//// `lustre/element/html.button`.
 
+import gbr/ui/theme
 import gleam/option.{type Option}
 
 import lustre/attribute as a
@@ -9,27 +8,65 @@ import lustre/element as el
 
 import gbr/ui/lustre
 
-// ------------ Tipos -----------
-
 /// Dados do botão.
-pub type UIButton {
+pub opaque type Model {
+  Model(kind: Kind, theme: theme.UITheme(lustre.UILustre))
+}
+
+/// Tipo do botão.
+pub type Kind {
   Submit
   Normal
   Reset
   Link(href: String, target: Option(String))
 }
 
+/// Cria um botão baseado no tipo.
+pub fn new(kind) {
+  Model(kind:, theme: theme.new())
+}
+
+/// Cria um botão do tipo normal 'button'.
+pub fn normal() {
+  new(Normal)
+}
+
+/// Cria um botão do tipo 'submit'.
+pub fn submit() {
+  new(Submit)
+}
+
+/// Cria um botão do tipo 'reset'.
+pub fn reset() {
+  new(Reset)
+}
+
+/// Cria um botão do tipo link `html.a`.
+pub fn link(href, target) {
+  new(Link(href:, target:))
+}
+
+/// Altera o tipo do botão.
+pub fn with_type(model, kind) {
+  Model(..model, kind:)
+}
+
+/// Transforma o tema.
+pub fn with_theme(model, transform) {
+  Model(..model, theme: model.theme |> transform)
+}
+
 /// Visualizar um botão temático.
 pub fn view(
-  button: UIButton,
-  theme theme,
+  button,
   attributes attributes: List(a.Attribute(msg)),
   elements elements: List(el.Element(msg)),
 ) -> el.Element(msg) {
-  case button {
+  let Model(kind:, theme:) = button
+  case kind {
     Link(href:, target:) -> view_link(theme, href, target, attributes, elements)
     _ -> {
-      let type_ = button_to_type(button)
+      let type_ = kind_to_string(kind)
       let attributes = [a.type_(type_), ..attributes]
 
       lustre.button(theme, attributes, elements)
@@ -37,7 +74,7 @@ pub fn view(
   }
 }
 
-// -- Auxiliares (Interno)
+// --- Internal ----------------------------------------------------------------
 
 fn view_link(theme, href, target, attributes, elements) {
   let attributes = [
@@ -52,7 +89,7 @@ fn view_link(theme, href, target, attributes, elements) {
   lustre.a(theme, attributes, elements)
 }
 
-fn button_to_type(button: UIButton) -> String {
+fn kind_to_string(button: Kind) -> String {
   case button {
     Submit -> "submit"
     Reset -> "reset"

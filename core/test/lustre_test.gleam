@@ -38,7 +38,7 @@ pub fn sort_tailwind_classes_deduplication_test() {
 }
 
 pub fn from_classes_test() {
-  let ui_theme = lustre.from_classes("flex gap-2")
+  let ui_theme = lustre.from_class("flex gap-2")
 
   theme.paint(ui_theme)
   |> lustre.sort_tailwind_classes

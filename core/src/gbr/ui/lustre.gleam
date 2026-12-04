@@ -177,12 +177,6 @@ pub type UILustre {
   Empty
 }
 
-/// Cria um `UITheme(UILustre)` a partir de uma string de classes Tailwind.
-pub fn from_classes(classes: String) -> UITheme(UILustre) {
-  theme.new()
-  |> theme.with_base_to_tokens(fn() { [Class(classes)] })
-}
-
 /// Conversor dos design tokens para um elementos lustre.
 /// - theme: Design tokens gerados a partir do tema + o construtor de temas.
 /// - attributes: Atributos do elemento lustre.
@@ -215,6 +209,51 @@ pub fn to_lustre(
     |> list.append(attributes)
 
   to_lustre([a.class(class), ..attributes], elements)
+}
+
+/// Ordena tokens de classe CSS utilizando a precedência semântica do Tailwind.
+/// A ordem de precedência adotada é:
+/// - **Layout -> Sizing -> Typography -> Colors -> Other -> States**
+/// Internamente, a ordenação é executada por meio de um algoritmo O(N)
+/// (Bucket Sort) construído de forma puramente funcional através de
+/// *Strict Tail Recursion*. Essa abordagem minimiza a criação de abstrações
+/// intermediárias, mantendo a performance idêntica tanto na BEAM (Erlang)
+/// quanto no V8 (NodeJS/Browser) via TCO (Tail Call Optimization).
+pub fn sort_tailwind_classes(tokens: List(UILustre)) -> String {
+  let all_classes = extract_and_deduplicate(tokens, [])
+  tailwind_sort.sort_class_strings(all_classes)
+}
+
+/// Cria um `UITheme(UILustre)` a partir de uma string de classes Tailwind.
+pub fn from_class(class: String) -> UITheme(UILustre) {
+  theme.new()
+  |> theme.with_base_to_tokens(fn() { [Class(class)] })
+}
+
+/// Cria um `UITheme(UILustre)` a partir de uma string de classes Tailwind.
+pub fn from_classes(classes: List(#(String, Bool))) -> UITheme(UILustre) {
+  theme.new()
+  |> theme.with_base_to_tokens(fn() { [Classes(classes)] })
+}
+
+/// Cria um `UITheme(UILustre)` a partir de uma string de classes Tailwind.
+pub fn from_styles(styles: List(#(String, String))) -> UITheme(UILustre) {
+  theme.new()
+  |> theme.with_base_to_tokens(fn() {
+    use #(name, value) <- list.map(styles)
+    Style(name, value)
+  })
+}
+
+/// Cria um `UITheme(UILustre)` a partir de uma string de classes Tailwind.
+pub fn from_attributes(
+  attributes: List(#(String, String)),
+) -> UITheme(UILustre) {
+  theme.new()
+  |> theme.with_base_to_tokens(fn() {
+    use #(name, value) <- list.map(attributes)
+    Attribute(name, value)
+  })
 }
 
 // --- 🧱 COMPONENTES (Lustre + UITheme + UIBuilder) ----------------------------
@@ -392,6 +431,46 @@ pub fn strong(theme, attributes, elements) {
   to_lustre(theme, attributes, elements, h.strong)
 }
 
+pub fn hr(theme, attributes) {
+  to_lustre(theme, attributes, [], fn(a, _) { h.hr(a) })
+}
+
+pub fn caption(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.caption)
+}
+
+pub fn figure(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.figure)
+}
+
+pub fn sub(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.sub)
+}
+
+pub fn kbd(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.kbd)
+}
+
+pub fn samp(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.samp)
+}
+
+pub fn code(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.code)
+}
+
+pub fn legend(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.legend)
+}
+
+pub fn fieldset(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.fieldset)
+}
+
+pub fn form(theme, attributes, elements) {
+  to_lustre(theme, attributes, elements, h.form)
+}
+
 //
 // -- Imagem
 //
@@ -521,20 +600,7 @@ pub fn a(
   to_lustre(theme, attributes, elements, h.a)
 }
 
-// --- 🧪 MÓDULO INTERNO: ORDENAÇÃO TAILWIND TAIL-RECURSIVE --------------------
-
-/// Ordena tokens de classe CSS utilizando a precedência semântica do Tailwind.
-/// A ordem de precedência adotada é:
-/// - **Layout -> Sizing -> Typography -> Colors -> Other -> States**
-/// Internamente, a ordenação é executada por meio de um algoritmo O(N)
-/// (Bucket Sort) construído de forma puramente funcional através de
-/// *Strict Tail Recursion*. Essa abordagem minimiza a criação de abstrações
-/// intermediárias, mantendo a performance idêntica tanto na BEAM (Erlang)
-/// quanto no V8 (NodeJS/Browser) via TCO (Tail Call Optimization).
-pub fn sort_tailwind_classes(tokens: List(UILustre)) -> String {
-  let all_classes = extract_and_deduplicate(tokens, [])
-  tailwind_sort.sort_class_strings(all_classes)
-}
+// --- Internal ---------------------------------------------------------------
 
 fn extract_and_deduplicate(
   tokens: List(UILustre),

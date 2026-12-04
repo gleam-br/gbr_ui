@@ -15,81 +15,94 @@ import gbr/ui/theme
 /// Dados do input.
 /// - id: O identificador único do input.
 /// - type_: O tipo de input.
-pub opaque type UIInput {
-  UIInput(
+pub opaque type Model {
+  Model(
     id: String,
-    type_: UIInputType,
+    type_: Kind,
     value: Option(String),
     name: Option(String),
     required: Option(Bool),
+    theme: theme.UITheme(lustre.UILustre),
   )
 }
 
 /// Criar novo input com id e tipo de texto (padrão).
 /// - id: O identificador único do input.
 pub fn new(id) {
-  UIInput(id:, type_: Text, value: None, name: None, required: None)
+  Model(
+    id:,
+    type_: Text,
+    value: None,
+    name: None,
+    required: None,
+    theme: theme.new(),
+  )
 }
 
 /// Altera o tipo de input.
 pub fn with_id(input, id) {
-  UIInput(..input, id:)
+  Model(..input, id:)
 }
 
 /// Altera o tipo de input.
 pub fn with_type(input, type_) {
-  UIInput(..input, type_:)
+  Model(..input, type_:)
 }
 
 /// Altera o nome do input.
 pub fn with_name(input, name) {
-  UIInput(..input, name: Some(name))
+  Model(..input, name: Some(name))
 }
 
 /// Altera o valor do input.
 pub fn with_value(input, value) {
-  UIInput(..input, value: string.to_option(value))
+  Model(..input, value: string.to_option(value))
 }
 
 /// Altera o valor para intocado, usado para limpar dados dos formulários.
 pub fn without_value(input) {
-  UIInput(..input, value: None)
+  Model(..input, value: None)
+}
+
+/// Transforma o tema.
+pub fn with_theme(model, transform) {
+  Model(..model, theme: model.theme |> transform)
 }
 
 /// Retorna o input id.
 pub fn id(input) {
-  let UIInput(id:, ..) = input
+  let Model(id:, ..) = input
   id
 }
 
 /// Retorna o tipo do input.
 pub fn type_(input) {
-  let UIInput(type_:, ..) = input
+  let Model(type_:, ..) = input
   type_
 }
 
 /// Retorna o nome do input.
 pub fn name(input) {
-  let UIInput(name:, ..) = input
+  let Model(name:, ..) = input
   name
 }
 
 /// Retorna se o input é obrigatório.
 pub fn required(input) {
-  let UIInput(required:, ..) = input
+  let Model(required:, ..) = input
   required
 }
 
 /// Retorna o valor do input.
 pub fn value(input) {
-  let UIInput(value:, ..) = input
+  let Model(value:, ..) = input
   value
 }
 
 /// O tipo de componente de input queremos representar
 /// Inputs removidos e motivos:
 ///
-pub type UIInputType {
+pub type Kind {
   /// Input invisível, útil p/ views customizadas.
   Hidden
   /// Um controle para inserir um uma opção se seleção únicas, checkbox.
@@ -160,11 +173,10 @@ pub type UIInputType {
 /// - type_: Tipo do elemento input.
 /// - attributes: Atributos adicionais ao elemento input.
 pub fn view(
-  input: UIInput,
-  theme: theme.UITheme(lustre.UILustre),
+  input: Model,
   with attributes: List(a.Attribute(msg)),
 ) -> el.Element(msg) {
-  let UIInput(id:, type_:, value:, name:, required:) = input
+  let Model(id:, type_:, value:, name:, required:, theme:) = input
 
   let attributes = attributes_by_type(type_, attributes)
   let role = attribute_role_by_type(type_)

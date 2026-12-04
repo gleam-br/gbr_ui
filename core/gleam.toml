@@ -1,5 +1,5 @@
 name = "gbr_ui"
-version = "1.1.1"
+version = "1.1.2"
 gleam = ">= 1.17.0"
 description = "Gleam-BR: UI design system library"
 
