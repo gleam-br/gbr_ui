@@ -12,15 +12,31 @@ import gbr/ui/theme/grouped
 type Id {
   Main
   Sidebar
-  Content
+  Article
 }
 
 pub opaque type Model {
-  Model(theme: grouped.Grouped(Id, theme.UITheme(lustre.UILustre)), f: Bool)
+  Model(theme: grouped.Grouped(Id, theme.UITheme(lustre.UILustre)), open: Bool)
+}
+
+pub opaque type Render(msg) {
+  Render(
+    model: Model,
+    sidebar: #(List(attribute.Attribute(msg)), List(element.Element(msg))),
+    article: #(List(attribute.Attribute(msg)), List(element.Element(msg))),
+  )
+}
+
+pub fn render(model) {
+  Render(model:, sidebar: #([], []), article: #([], []))
 }
 
 pub fn new() {
-  Model(theme: grouped.new(), f: True)
+  Model(theme: grouped.new(), open: True)
+}
+
+pub fn with_open(model, open) {
+  Model(..model, open:)
 }
 
 pub fn with_theme(model, map) {
@@ -31,44 +47,26 @@ pub fn with_theme_sidebar(model, map) {
   Model(..model, theme: grouped.map(model.theme, Sidebar, map))
 }
 
-pub fn with_theme_content(model, map) {
-  Model(..model, theme: grouped.map(model.theme, Content, map))
-}
-
-pub opaque type Render(msg) {
-  Render(
-    model: Model,
-    sidebar_render: #(
-      List(attribute.Attribute(msg)),
-      List(element.Element(msg)),
-    ),
-    content_render: #(
-      List(attribute.Attribute(msg)),
-      List(element.Element(msg)),
-    ),
-  )
-}
-
-pub fn render(model) {
-  Render(model:, sidebar_render: #([], []), content_render: #([], []))
+pub fn with_theme_article(model, map) {
+  Model(..model, theme: grouped.map(model.theme, Article, map))
 }
 
 pub fn view(render, a, e) {
-  let Render(model:, sidebar_render:, content_render:) = render
+  let Render(model:, sidebar:, article:) = render
   let Model(theme:, ..) = model
+
+  let #(sidebar_attributes, sidebar_elements) = sidebar
+  let #(content_attributes, content_elements) = article
 
   let main =
     grouped.get(theme, Main)
     |> result.unwrap(theme.new())
   let sidebar =
-    grouped.get(theme, Main)
+    grouped.get(theme, Sidebar)
     |> result.unwrap(theme.new())
   let content =
-    grouped.get(theme, Main)
+    grouped.get(theme, Article)
     |> result.unwrap(theme.new())
-
-  let #(sidebar_attributes, sidebar_elements) = sidebar_render
-  let #(content_attributes, content_elements) = content_render
 
   lustre.div(main, a, [
     lustre.aside(sidebar, sidebar_attributes, sidebar_elements),

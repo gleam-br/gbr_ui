@@ -52,7 +52,8 @@ pub opaque type Kind {
   /// Um campo de texto de linha única cujo valor está oculto. Alertará o
   /// usuário se o site não for seguro.
   Password
-  /// ❌ InputRadio (Use radio.gleam focado em Bool/Enums)
+  /// InputRadio usados ​​em grupos de botões de opção, coleções de botões de
+  /// opção que descrevem um conjunto de opções relacionadas.
   Radio(name: String, checked: Option(Bool))
   /// Um campo para inserir um URL. Parece um campo de entrada de texto, mas
   /// possui parâmetros de validação e teclado compatível em navegadores e

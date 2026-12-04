@@ -298,6 +298,19 @@ pub fn content_token(align: theme.UIAlignment) -> lustre.UILustre {
   |> lustre.Class
 }
 
+pub fn size_gap_token(size: theme.UISize) -> lustre.UILustre {
+  case size {
+    theme.SizeXxl -> "gap-10"
+    theme.SizeXl -> "gap-8"
+    theme.SizeLg -> "gap-6"
+    theme.SizeMd -> "gap-4"
+    theme.SizeSm -> "gap-2"
+    theme.SizeXs -> "gap-1"
+    theme.SizeXxs -> "gap-1/2"
+  }
+  |> lustre.Class
+}
+
 pub fn size_shadown_token(size: theme.UISize) -> lustre.UILustre {
   case size {
     theme.SizeXxl -> "shadow-2xl"
