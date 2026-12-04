@@ -73,9 +73,6 @@ pub type UIShape {
 }
 
 /// Escala do tamanho de um elemento.
-///
-/// - Altura, Largura, Fonte e Espaçamento Interno (Padding).
-///
 pub type UISize {
   SizeXxl
   SizeXl
