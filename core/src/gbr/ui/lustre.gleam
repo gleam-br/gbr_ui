@@ -516,6 +516,14 @@ pub fn tbody(
   to_lustre(theme, attributes, elements, h.tbody)
 }
 
+pub fn tfoot(
+  theme: UITheme(UILustre),
+  attributes: List(a.Attribute(a)),
+  elements: List(element.Element(a)),
+) -> element.Element(a) {
+  to_lustre(theme, attributes, elements, h.tfoot)
+}
+
 pub fn th(
   theme: UITheme(UILustre),
   attributes: List(a.Attribute(a)),

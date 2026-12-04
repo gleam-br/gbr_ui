@@ -1,4 +1,16 @@
 //// GBR: UI Tooltip elemento visual.
+//// ```gleam
+//// import lustre/element/html
+//// import lustre/attribute
+////
+//// fn testing() {
+////   html.div([attribute.class("group")],[
+////     new()
+////     |> right_top()
+////     |> view([], [html.text("Tooltip here...")])
+////   ])
+//// }
+//// ```
 
 import gleam/option.{Some}
 
@@ -19,13 +31,36 @@ pub fn new() {
   Model(theme:, f: True)
 }
 
-pub fn with_direction(model, absolute) {
-  let layout =
-    absolute
-    |> layout.layout_absolute
-    |> Some
+pub fn left(model) {
+  layout.layout_absolute_x_start() |> with_layout(model, _)
+}
 
-  Model(..model, theme: theme.with_layout(model.theme, layout))
+pub fn right(model) {
+  layout.layout_absolute_x_end() |> with_layout(model, _)
+}
+
+pub fn top(model) {
+  layout.layout_absolute_y_start() |> with_layout(model, _)
+}
+
+pub fn bottom(model) {
+  layout.layout_absolute_y_end() |> with_layout(model, _)
+}
+
+pub fn left_top(model) {
+  layout.layout_absolute_start_start() |> with_layout(model, _)
+}
+
+pub fn left_bottom(model) {
+  layout.layout_absolute_start_end() |> with_layout(model, _)
+}
+
+pub fn right_top(model) {
+  layout.layout_absolute_end_start() |> with_layout(model, _)
+}
+
+pub fn right_bottom(model) {
+  layout.layout_absolute_end_start() |> with_layout(model, _)
 }
 
 pub fn view(model, a, e) {
@@ -35,6 +70,10 @@ pub fn view(model, a, e) {
 }
 
 // --- Internal ---------------------------------------------------------------
+
+fn with_layout(model, layout) {
+  Model(..model, theme: theme.with_layout(model.theme, Some(layout)))
+}
 
 fn base_tokens() {
   [layout.absolute_token(), lustre.Class("hidden group-hover:block")]

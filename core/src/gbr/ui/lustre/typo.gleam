@@ -46,9 +46,12 @@ pub type Kind {
   H4
   H5
   H6
+  Small
+  Strong(size: theme.UISize)
   Pre(size: theme.UISize)
   Span(size: theme.UISize)
   Label(size: theme.UISize)
+  Legend(size: theme.UISize)
   Paragraph(size: theme.UISize)
 }
 
@@ -57,7 +60,13 @@ pub fn new(kind: Kind) {
   let size = kind |> kind_to_size |> Some
   let theme = theme.new() |> theme.with_size(size)
 
-  Model(kind:, theme:, wrap: None, overflow: None)
+  let model = Model(kind:, theme:, wrap: None, overflow: None)
+
+  case kind {
+    Paragraph(_) -> with_pretty(model)
+    H1 | H2 | H3 | H4 | H5 | H6 -> with_balance(model)
+    _ -> model
+  }
 }
 
 pub fn with_wrap(model) {
@@ -127,9 +136,12 @@ pub fn view(model: Model, attributes attributes, elements elements) {
     H4 -> lustre.to_lustre(theme, attributes, elements, h.h4)
     H5 -> lustre.to_lustre(theme, attributes, elements, h.h5)
     H6 -> lustre.to_lustre(theme, attributes, elements, h.h6)
+    Small -> lustre.to_lustre(theme, attributes, elements, h.small)
+    Strong(_) -> lustre.to_lustre(theme, attributes, elements, h.strong)
     Pre(_) -> lustre.to_lustre(theme, attributes, elements, h.pre)
     Span(_) -> lustre.to_lustre(theme, attributes, elements, h.span)
     Label(_) -> lustre.to_lustre(theme, attributes, elements, h.label)
+    Legend(_) -> lustre.to_lustre(theme, attributes, elements, h.legend)
     Paragraph(_) -> lustre.to_lustre(theme, attributes, elements, h.p)
   }
 }
@@ -261,14 +273,26 @@ fn kind_to_size(kind: Kind) -> theme.UISize {
     H4 -> theme.SizeMd
     H5 -> theme.SizeSm
     H6 -> theme.SizeXs
-    Pre(size:) | Label(size:) | Span(size:) | Paragraph(size:) -> size
+    Small -> theme.SizeSm
+    Strong(size:)
+    | Pre(size:)
+    | Label(size:)
+    | Legend(size:)
+    | Span(size:)
+    | Paragraph(size:) -> size
   }
 }
 
 fn kind_is_header(typo) {
   case typo {
     H1 | H2 | H3 | H4 | H5 | H6 -> True
-    Pre(_) | Span(_) | Label(_) | Paragraph(_) -> False
+    Small
+    | Strong(_)
+    | Legend(_)
+    | Pre(_)
+    | Span(_)
+    | Label(_)
+    | Paragraph(_) -> False
   }
 }
 

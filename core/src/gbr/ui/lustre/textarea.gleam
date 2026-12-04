@@ -1,34 +1,36 @@
 //// GBR: UI Textarea elemento visual.
 
-import gleam/option
+import gleam/option.{type Option, None}
+import gleam/string
 
 import lustre/attribute
 
 import gbr/ui/lustre
-import gbr/ui/lustre/input
 import gbr/ui/theme
 
 pub const default_rows = 3
 
 pub opaque type Model {
-  Model(input: input.Model, rows: Int, theme: theme.UITheme(lustre.UILustre))
+  Model(
+    id: String,
+    value: Option(String),
+    rows: Int,
+    theme: theme.UITheme(lustre.UILustre),
+  )
 }
 
 pub fn new(id) {
-  let input =
-    input.new(id)
-    |> input.with_type(input.Hidden)
   let theme = theme.new()
 
-  Model(input:, theme:, rows: default_rows)
+  Model(id:, value: None, theme:, rows: default_rows)
 }
 
 pub fn with_value(model, value) {
-  Model(..model, input: input.with_value(model.input, value))
+  Model(..model, value: string.to_option(value))
 }
 
 pub fn without_value(model) {
-  Model(..model, input: input.without_value(model.input))
+  Model(..model, value: None)
 }
 
 pub fn with_rows(model, rows) {
@@ -36,16 +38,11 @@ pub fn with_rows(model, rows) {
 }
 
 pub fn view(model, a) {
-  let Model(theme:, input:, rows:) = model
+  let Model(theme:, id:, value:, rows:) = model
 
-  let id =
-    input.id(input)
-    |> attribute.id
-  let type_ = attribute.type_("text")
+  let id = id |> attribute.id
+  let value = value |> option.unwrap("")
   let rows = attribute.rows(rows)
-  let value =
-    input.value(input)
-    |> option.unwrap("")
 
-  lustre.textarea(theme, value, [id, type_, rows, ..a])
+  lustre.textarea(theme, value, [id, rows, ..a])
 }

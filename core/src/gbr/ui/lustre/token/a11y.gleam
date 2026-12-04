@@ -20,23 +20,39 @@ pub fn aria_labelledby(id: String) {
   lustre.Attribute("aria-labelledby", id)
 }
 
-/// Ocultar elementos visuais (ex: ícones decorativos) de leitores de tela.
-pub fn aria_hidden() {
-  lustre.Attribute("aria-hidden", "true")
+/// Descrever elementos usando ref. a outro elemento, exemplo `<h2 id="..." />`.
+pub fn aria_describedby(id: String) {
+  lustre.Attribute("aria-describedby", id)
+}
+
+/// Ocultar elementos visuais (ex: ícones decorativos) de leitores de tela
+pub fn aria_hidden(hidden) {
+  case hidden {
+    True -> "true"
+    False -> "false"
+  }
+  |> lustre.Attribute("aria-hidden", _)
 }
 
 /// Indica se o componente está expandido ou não, útil para sidebar menu.
 pub fn aria_modal(modal: Bool) {
-  lustre.Attribute("aria-modal", case modal {
+  case modal {
     True -> "true"
     False -> "false"
-  })
+  }
+  |> lustre.Attribute("aria-modal", _)
 }
 
 /// Indica se o componente está expandido ou não, útil para sidebar menu.
 pub fn aria_expanded(expand: Bool) {
-  lustre.Attribute("aria-expanded", case expand {
+  case expand {
     True -> "true"
     False -> "false"
-  })
+  }
+  |> lustre.Attribute("aria-expanded", _)
+}
+
+/// Ocultar elementos visualmente na tela mas mantêm para tecnologias assistivas
+pub fn sr_only(sr_only) {
+  lustre.Classes([#("sr-only", sr_only), #("not-sr-only", !sr_only)])
 }

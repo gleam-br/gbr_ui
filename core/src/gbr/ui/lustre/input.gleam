@@ -26,6 +26,75 @@ pub opaque type Model {
   )
 }
 
+/// O tipo de componente de input queremos representar
+/// Inputs removidos e motivos:
+///
+pub opaque type Kind {
+  /// Input invisível, útil p/ views customizadas.
+  Hidden
+  /// Um controle para inserir um uma opção se seleção únicas, checkbox.
+  /// O controle é feito em três estados:
+  /// - None -> "Não tocado"
+  /// - Some(True) -> "Tocado e checado"
+  /// - Some(False) -> "Tocado e não checado"
+  /// - sr_only
+  Checkbox(checked: Option(Bool))
+  /// Um controle para inserir um número de telefone. Exibe um teclado
+  /// telefônico em alguns dispositivos com teclados dinâmicos.
+  Tel
+  /// Um campo para editar um endereço de e-mail. Parece um campo de entrada
+  /// de texto, mas possui parâmetros de validação e teclado compatível em
+  /// navegadores e dispositivos com teclados dinâmicos.
+  Email
+  /// O valor padrão. Um campo de texto de linha única. As quebras de linha são
+  /// removidas automaticamente do valor de entrada.
+  Text
+  /// Um campo de texto de linha única cujo valor está oculto. Alertará o
+  /// usuário se o site não for seguro.
+  Password
+  /// ❌ InputRadio (Use radio.gleam focado em Bool/Enums)
+  Radio(name: String, checked: Option(Bool))
+  /// Um campo para inserir um URL. Parece um campo de entrada de texto, mas
+  /// possui parâmetros de validação e teclado compatível em navegadores e
+  /// dispositivos com teclados dinâmicos.
+  Url
+  /// Um controle para especificar uma cor; abre um seletor de cores quando
+  /// ativo em navegadores compatíveis.
+  Color
+  /// Um controle para inserir um número cujo valor exato não é importante.
+  /// Exibe-se como um widget de intervalo, com o valor médio como padrão.
+  /// Usado em conjunto com os controles min e max para definir o intervalo.
+  /// TODO: Range merecesse um slider customizado no futuro!
+  Range
+  /// Um controle para inserir um número. Exibe um indicador de seleção e
+  /// adiciona validação padrão. Exibe um teclado numérico em alguns
+  /// dispositivos com teclados dinâmicos.
+  Number(min: Option(Int), max: Option(Int))
+  /// Um controle para inserir uma data (ano, mês e dia, sem hora). Abre um
+  /// seletor de datas ou listas numéricas para ano, mês e dia quando ativo em
+  /// navegadores compatíveis.
+  Date
+  /// Um controle para inserir um valor de tempo sem fuso horário.
+  Time
+  /// Um controle para inserir uma data composta por um número de semana-ano e
+  /// um número de semana, sem fuso horário.
+  Week
+  /// Um campo para inserir o mês e o ano, sem fuso horário.
+  Month
+  /// Um controle para inserir data e hora, sem fuso horário. Abre um seletor
+  /// de data ou listas numéricas para componentes de data e hora quando ativo
+  /// em navegadores compatíveis.
+  DateTimeLocal
+  /// Um campo de texto de linha única para inserir termos de pesquisa. As
+  /// quebras de linha são removidas automaticamente do valor de entrada.
+  /// Pode incluir um ícone de exclusão em navegadores compatíveis, que pode
+  /// ser usado para limpar o campo. Exibe um ícone de pesquisa em vez da
+  /// tecla Enter em alguns dispositivos com teclados dinâmicos.
+  Search
+  /// Controle para inserir arquivos.
+  File
+}
+
 /// Criar novo input com id e tipo de texto (padrão).
 /// - id: O identificador único do input.
 pub fn new(id) {
@@ -37,6 +106,30 @@ pub fn new(id) {
     required: None,
     theme: theme.new(),
   )
+}
+
+pub fn new_typed(id, type_) {
+  new(id) |> with_type(type_)
+}
+
+pub fn text(id) {
+  new_typed(id, Text)
+}
+
+pub fn password(id) {
+  new_typed(id, Password)
+}
+
+pub fn hidden(id) {
+  new_typed(id, Hidden)
+}
+
+pub fn checkbox(id, checked) {
+  new_typed(id, Checkbox(checked:))
+}
+
+pub fn email(id) {
+  new_typed(id, Email)
 }
 
 /// Altera o tipo de input.
@@ -99,75 +192,6 @@ pub fn value(input) {
   value
 }
 
-/// O tipo de componente de input queremos representar
-/// Inputs removidos e motivos:
-///
-pub type Kind {
-  /// Input invisível, útil p/ views customizadas.
-  Hidden
-  /// Um controle para inserir um uma opção se seleção únicas, checkbox.
-  /// O controle é feito em três estados:
-  /// - None -> "Não tocado"
-  /// - Some(True) -> "Tocado e checado"
-  /// - Some(False) -> "Tocado e não checado"
-  /// - sr_only
-  Checkbox(checked: Option(Bool), sr_only: Bool)
-  /// Um controle para inserir um número de telefone. Exibe um teclado
-  /// telefônico em alguns dispositivos com teclados dinâmicos.
-  Tel
-  /// Um campo para editar um endereço de e-mail. Parece um campo de entrada
-  /// de texto, mas possui parâmetros de validação e teclado compatível em
-  /// navegadores e dispositivos com teclados dinâmicos.
-  Email
-  /// O valor padrão. Um campo de texto de linha única. As quebras de linha são
-  /// removidas automaticamente do valor de entrada.
-  Text
-  /// Um campo de texto de linha única cujo valor está oculto. Alertará o
-  /// usuário se o site não for seguro.
-  Password
-  /// ❌ InputRadio (Use radio.gleam focado em Bool/Enums)
-  Radio
-  /// Um campo para inserir um URL. Parece um campo de entrada de texto, mas
-  /// possui parâmetros de validação e teclado compatível em navegadores e
-  /// dispositivos com teclados dinâmicos.
-  Url
-  /// Um controle para especificar uma cor; abre um seletor de cores quando
-  /// ativo em navegadores compatíveis.
-  Color
-  /// Um controle para inserir um número cujo valor exato não é importante.
-  /// Exibe-se como um widget de intervalo, com o valor médio como padrão.
-  /// Usado em conjunto com os controles min e max para definir o intervalo.
-  /// TODO: Range merecesse um slider customizado no futuro!
-  Range
-  /// Um controle para inserir um número. Exibe um indicador de seleção e
-  /// adiciona validação padrão. Exibe um teclado numérico em alguns
-  /// dispositivos com teclados dinâmicos.
-  Number(min: Option(Int), max: Option(Int))
-  /// Um controle para inserir uma data (ano, mês e dia, sem hora). Abre um
-  /// seletor de datas ou listas numéricas para ano, mês e dia quando ativo em
-  /// navegadores compatíveis.
-  Date
-  /// Um controle para inserir um valor de tempo sem fuso horário.
-  Time
-  /// Um controle para inserir uma data composta por um número de semana-ano e
-  /// um número de semana, sem fuso horário.
-  Week
-  /// Um campo para inserir o mês e o ano, sem fuso horário.
-  Month
-  /// Um controle para inserir data e hora, sem fuso horário. Abre um seletor
-  /// de data ou listas numéricas para componentes de data e hora quando ativo
-  /// em navegadores compatíveis.
-  DateTimeLocal
-  /// Um campo de texto de linha única para inserir termos de pesquisa. As
-  /// quebras de linha são removidas automaticamente do valor de entrada.
-  /// Pode incluir um ícone de exclusão em navegadores compatíveis, que pode
-  /// ser usado para limpar o campo. Exibe um ícone de pesquisa em vez da
-  /// tecla Enter em alguns dispositivos com teclados dinâmicos.
-  Search
-  /// Controle para inserir arquivos.
-  File
-}
-
 /// Converte a representação de um input em um elemento lustre.
 /// - id: Identificação do elemento input.
 /// - type_: Tipo do elemento input.
@@ -178,7 +202,7 @@ pub fn view(
 ) -> el.Element(msg) {
   let Model(id:, type_:, value:, name:, required:, theme:) = input
 
-  let attributes = attributes_by_type(type_, attributes)
+  let attributes = type_to_attributes(type_, attributes)
   let role = attribute_role_by_type(type_)
   let value =
     value
@@ -219,13 +243,19 @@ pub fn view(
 
 // ----------- Auxiliares (Interno) ------------
 
-fn attributes_by_type(type_, attributes) {
+fn type_to_attributes(type_, attributes) {
   case type_ {
-    Checkbox(checked:, sr_only:) -> [
+    Radio(name:, checked:) -> [
+      a.name(name),
       checked
         |> option.map(a.checked)
         |> option.unwrap(a.none()),
-      a.classes([#("sr-only", sr_only)]),
+      ..attributes
+    ]
+    Checkbox(checked:) -> [
+      checked
+        |> option.map(a.checked)
+        |> option.unwrap(a.none()),
       ..attributes
     ]
     _ -> attributes
@@ -249,10 +279,10 @@ fn attribute_role_by_type(type_) -> a.Attribute(msg) {
     Month -> "month"
     DateTimeLocal -> "datetime-local"
     Search -> "search"
-    Radio -> "radio"
+    Radio(_, _) -> "radio"
     File -> "file"
     Hidden -> "hidden"
-    Checkbox(_, _) -> "checkbox"
+    Checkbox(_) -> "checkbox"
   }
   |> a.type_()
 }

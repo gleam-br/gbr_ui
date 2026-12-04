@@ -118,13 +118,15 @@ pub fn layout_absolute(absolute) {
 }
 
 pub fn layout_absolute_x(x) {
-  theme.AxisX(x)
-  |> theme.LayoutAbsolute
+  theme.AxisX(x) |> theme.LayoutAbsolute
 }
 
 pub fn layout_absolute_y(y) {
-  theme.AxisY(y)
-  |> theme.LayoutAbsolute
+  theme.AxisY(y) |> theme.LayoutAbsolute
+}
+
+pub fn layout_absolute_x_center() {
+  layout_absolute_x(theme.Center)
 }
 
 pub fn layout_absolute_x_start() {
@@ -135,12 +137,36 @@ pub fn layout_absolute_x_end() {
   layout_absolute_x(theme.End)
 }
 
+pub fn layout_absolute_y_center() {
+  layout_absolute_y(theme.Center)
+}
+
 pub fn layout_absolute_y_start() {
   layout_absolute_y(theme.Start)
 }
 
 pub fn layout_absolute_y_end() {
   layout_absolute_y(theme.End)
+}
+
+pub fn layout_absolute_xy(horizontal, vertical) {
+  theme.Axis(horizontal:, vertical:) |> layout_absolute
+}
+
+pub fn layout_absolute_start_start() {
+  layout_absolute_xy(theme.Start, theme.Start)
+}
+
+pub fn layout_absolute_start_end() {
+  layout_absolute_xy(theme.Start, theme.End)
+}
+
+pub fn layout_absolute_end_start() {
+  layout_absolute_xy(theme.End, theme.Start)
+}
+
+pub fn layout_absolute_end_end() {
+  layout_absolute_xy(theme.End, theme.End)
 }
 
 /// UIStacking para 'z-index'
