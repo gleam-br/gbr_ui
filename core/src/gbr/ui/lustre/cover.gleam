@@ -2,6 +2,7 @@
 
 import gbr/ui/lustre
 import gbr/ui/lustre/box
+import gbr/ui/lustre/token/display
 
 pub opaque type Model {
   Model(box: box.Model)
@@ -18,7 +19,8 @@ pub fn view(model, a, e) {
 }
 
 fn with_theme(box) {
+  let flex = display.flex_col_token()
   use <- box.with_theme(box)
 
-  [lustre.Class("flex flex-col h-screen m-auto")]
+  [flex, lustre.Class("h-screen m-auto")]
 }

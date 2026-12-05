@@ -2,6 +2,7 @@
 
 import gbr/ui/lustre
 import gbr/ui/lustre/box
+import gbr/ui/lustre/token/display
 import gbr/ui/theme
 import gbr/ui/theme/layout
 
@@ -24,8 +25,9 @@ pub fn view(model, a, start, end) {
 fn with_theme(box) {
   let layout = layout.flow_items(theme.Center, theme.Center)
   let box = box |> box.with_theme_layout(layout)
+  let flex = display.flex_col_token()
 
   use <- box.with_theme(box)
 
-  [lustre.Class("flex flex-wrap flex-col max-w-xs")]
+  [flex, lustre.Class("flex-wrap max-w-xs")]
 }

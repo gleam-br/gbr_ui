@@ -2,12 +2,12 @@
 
 import gbr/ui/lustre
 import gbr/ui/lustre/box
-import gbr/ui/lustre/token/layout
+import gbr/ui/lustre/token/display
 import gbr/ui/theme
-import gbr/ui/theme/layout as theme_layout
+import gbr/ui/theme/layout
 
 pub opaque type Model {
-  Model(box: box.Model, ratio: layout.Ratio)
+  Model(box: box.Model, ratio: display.Ratio)
 }
 
 pub fn new(box, ratio) {
@@ -25,11 +25,12 @@ pub fn view(model, a, e) {
 }
 
 fn with_theme(box, ratio) {
-  let layout = theme_layout.flow_items(theme.Center, theme.Center)
-  let ratio = layout.ratio_token(ratio)
+  let layout = layout.flow_items(theme.Center, theme.Center)
   let box = box |> box.with_theme_layout(layout)
+  let flex = display.flex_token()
+  let ratio = display.ratio_token(ratio)
 
   use <- box.with_theme(box)
 
-  [lustre.Class("flex overflow-hidden"), ratio]
+  [flex, ratio, lustre.Class("overflow-hidden")]
 }

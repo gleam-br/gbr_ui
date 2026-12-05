@@ -2,6 +2,7 @@
 
 import gbr/ui/lustre
 import gbr/ui/lustre/box
+import gbr/ui/lustre/token/display
 import gbr/ui/theme
 import gbr/ui/theme/layout
 
@@ -22,8 +23,9 @@ pub fn view(model, a, e) {
 fn with_theme(box) {
   let layout = layout.flow_items(theme.Stretch, theme.Start)
   let box = box |> box.with_theme_layout(layout)
+  let flex = display.flex_token()
 
   use <- box.with_theme(box)
 
-  [lustre.Class("flex flex-wrap basis-full")]
+  [flex, lustre.Class("flex-wrap basis-full")]
 }

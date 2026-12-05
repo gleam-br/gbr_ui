@@ -7,7 +7,7 @@ import lustre/attribute
 import lustre/element
 
 import gbr/ui/lustre
-import gbr/ui/lustre/token/layout
+import gbr/ui/lustre/token/display
 import gbr/ui/theme
 
 pub opaque type Model {
@@ -29,7 +29,7 @@ pub fn new() {
     theme.new()
     |> theme.with_stacking(theme.StackModal |> Some)
     |> theme.with_stacking_to_tokens(fn(stack) {
-      [layout.stacking_token(stack)]
+      [display.stacking_token(stack)]
     })
 
   Model(theme:, open: False, closed_by: None)

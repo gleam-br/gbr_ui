@@ -15,7 +15,7 @@
 import gleam/option.{Some}
 
 import gbr/ui/lustre
-import gbr/ui/lustre/token/layout
+import gbr/ui/lustre/token/display
 import gbr/ui/theme
 
 pub opaque type Model {
@@ -32,35 +32,35 @@ pub fn new() {
 }
 
 pub fn left(model) {
-  layout.layout_absolute_x_start() |> with_layout(model, _)
+  display.layout_absolute_x_start() |> with_layout(model, _)
 }
 
 pub fn right(model) {
-  layout.layout_absolute_x_end() |> with_layout(model, _)
+  display.layout_absolute_x_end() |> with_layout(model, _)
 }
 
 pub fn top(model) {
-  layout.layout_absolute_y_start() |> with_layout(model, _)
+  display.layout_absolute_y_start() |> with_layout(model, _)
 }
 
 pub fn bottom(model) {
-  layout.layout_absolute_y_end() |> with_layout(model, _)
+  display.layout_absolute_y_end() |> with_layout(model, _)
 }
 
 pub fn left_top(model) {
-  layout.layout_absolute_start_start() |> with_layout(model, _)
+  display.layout_absolute_start_start() |> with_layout(model, _)
 }
 
 pub fn left_bottom(model) {
-  layout.layout_absolute_start_end() |> with_layout(model, _)
+  display.layout_absolute_start_end() |> with_layout(model, _)
 }
 
 pub fn right_top(model) {
-  layout.layout_absolute_end_start() |> with_layout(model, _)
+  display.layout_absolute_end_start() |> with_layout(model, _)
 }
 
 pub fn right_bottom(model) {
-  layout.layout_absolute_end_start() |> with_layout(model, _)
+  display.layout_absolute_end_start() |> with_layout(model, _)
 }
 
 pub fn view(model, a, e) {
@@ -76,7 +76,7 @@ fn with_layout(model, layout) {
 }
 
 fn base_tokens() {
-  [layout.absolute_token(), lustre.Class("hidden group-hover:block")]
+  [display.absolute_token(), lustre.Class("hidden group-hover:block")]
 }
 
 fn layout_tokens(layout) {

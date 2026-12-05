@@ -4,7 +4,7 @@ import gleam/option.{type Option, None, Some}
 
 import gbr/ui/lustre
 import gbr/ui/lustre/box
-import gbr/ui/lustre/token/layout
+import gbr/ui/lustre/token/display
 import gbr/ui/theme
 
 pub opaque type Model {
@@ -34,7 +34,7 @@ pub fn view(model, a, e) {
 fn with_theme(box, padding) {
   let padding =
     padding
-    |> option.map(layout.size_padding_token)
+    |> option.map(display.size_padding_token)
     |> option.unwrap(lustre.Empty)
 
   use <- box.with_theme(box)

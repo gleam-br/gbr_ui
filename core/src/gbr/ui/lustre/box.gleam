@@ -3,7 +3,7 @@
 import gleam/option.{Some}
 
 import gbr/ui/lustre
-import gbr/ui/lustre/token/layout
+import gbr/ui/lustre/token/display
 import gbr/ui/lustre/token/scale
 import gbr/ui/theme
 
@@ -18,7 +18,7 @@ pub fn new() {
     |> theme.with_shape_to_tokens(scale.shape_tokens)
     |> theme.with_stacking_to_tokens(stack_tokens)
     |> theme.with_elevation_to_tokens(scale.elevation_tokens)
-    |> theme.with_layout_to_tokens(layout.layout_tokens)
+    |> theme.with_layout_to_tokens(display.layout_tokens)
 
   Model(theme:, f: True)
 }
@@ -60,9 +60,9 @@ pub fn view(model, a, e) {
 // --- Internal
 
 fn size_tokens(size) {
-  [layout.size_text_token(size)]
+  [display.size_text_token(size)]
 }
 
 fn stack_tokens(stack) {
-  [layout.stacking_token(stack)]
+  [display.stacking_token(stack)]
 }
