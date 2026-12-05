@@ -15,81 +15,21 @@ import gbr/ui/theme
 /// Dados do input.
 /// - id: O identificador único do input.
 /// - type_: O tipo de input.
-pub opaque type UIInput {
-  UIInput(
+pub opaque type Model {
+  Model(
     id: String,
-    type_: UIInputType,
+    type_: Kind,
     value: Option(String),
     name: Option(String),
     required: Option(Bool),
+    theme: theme.UITheme(lustre.UILustre),
   )
-}
-
-/// Criar novo input com id e tipo de texto (padrão).
-/// - id: O identificador único do input.
-pub fn new(id) {
-  UIInput(id:, type_: Text, value: None, name: None, required: None)
-}
-
-/// Altera o tipo de input.
-pub fn with_id(input, id) {
-  UIInput(..input, id:)
-}
-
-/// Altera o tipo de input.
-pub fn with_type(input, type_) {
-  UIInput(..input, type_:)
-}
-
-/// Altera o nome do input.
-pub fn with_name(input, name) {
-  UIInput(..input, name: Some(name))
-}
-
-/// Altera o valor do input.
-pub fn with_value(input, value) {
-  UIInput(..input, value: string.to_option(value))
-}
-
-/// Altera o valor para intocado, usado para limpar dados dos formulários.
-pub fn without_value(input) {
-  UIInput(..input, value: None)
-}
-
-/// Retorna o input id.
-pub fn id(input) {
-  let UIInput(id:, ..) = input
-  id
-}
-
-/// Retorna o tipo do input.
-pub fn type_(input) {
-  let UIInput(type_:, ..) = input
-  type_
-}
-
-/// Retorna o nome do input.
-pub fn name(input) {
-  let UIInput(name:, ..) = input
-  name
-}
-
-/// Retorna se o input é obrigatório.
-pub fn required(input) {
-  let UIInput(required:, ..) = input
-  required
-}
-
-/// Retorna o valor do input.
-pub fn value(input) {
-  let UIInput(value:, ..) = input
-  value
 }
 
 /// O tipo de componente de input queremos representar
 /// Inputs removidos e motivos:
 ///
-pub type UIInputType {
+pub opaque type Kind {
   /// Input invisível, útil p/ views customizadas.
   Hidden
   /// Um controle para inserir um uma opção se seleção únicas, checkbox.
@@ -98,7 +38,7 @@ pub type UIInputType {
   /// - Some(True) -> "Tocado e checado"
   /// - Some(False) -> "Tocado e não checado"
   /// - sr_only
-  Checkbox(checked: Option(Bool), sr_only: Bool)
+  Checkbox(checked: Option(Bool))
   /// Um controle para inserir um número de telefone. Exibe um teclado
   /// telefônico em alguns dispositivos com teclados dinâmicos.
   Tel
@@ -112,8 +52,9 @@ pub type UIInputType {
   /// Um campo de texto de linha única cujo valor está oculto. Alertará o
   /// usuário se o site não for seguro.
   Password
-  /// ❌ InputRadio (Use radio.gleam focado em Bool/Enums)
-  Radio
+  /// InputRadio usados ​​em grupos de botões de opção, coleções de botões de
+  /// opção que descrevem um conjunto de opções relacionadas.
+  Radio(name: String, checked: Option(Bool))
   /// Um campo para inserir um URL. Parece um campo de entrada de texto, mas
   /// possui parâmetros de validação e teclado compatível em navegadores e
   /// dispositivos com teclados dinâmicos.
@@ -155,18 +96,114 @@ pub type UIInputType {
   File
 }
 
+/// Criar novo input com id e tipo de texto (padrão).
+/// - id: O identificador único do input.
+pub fn new(id) {
+  Model(
+    id:,
+    type_: Text,
+    value: None,
+    name: None,
+    required: None,
+    theme: theme.new(),
+  )
+}
+
+pub fn new_typed(id, type_) {
+  new(id) |> with_type(type_)
+}
+
+pub fn text(id) {
+  new_typed(id, Text)
+}
+
+pub fn password(id) {
+  new_typed(id, Password)
+}
+
+pub fn hidden(id) {
+  new_typed(id, Hidden)
+}
+
+pub fn checkbox(id, checked) {
+  new_typed(id, Checkbox(checked:))
+}
+
+pub fn email(id) {
+  new_typed(id, Email)
+}
+
+/// Altera o tipo de input.
+pub fn with_id(input, id) {
+  Model(..input, id:)
+}
+
+/// Altera o tipo de input.
+pub fn with_type(input, type_) {
+  Model(..input, type_:)
+}
+
+/// Altera o nome do input.
+pub fn with_name(input, name) {
+  Model(..input, name: Some(name))
+}
+
+/// Altera o valor do input.
+pub fn with_value(input, value) {
+  Model(..input, value: string.to_option(value))
+}
+
+/// Altera o valor para intocado, usado para limpar dados dos formulários.
+pub fn without_value(input) {
+  Model(..input, value: None)
+}
+
+/// Transforma o tema.
+pub fn with_theme(model, transform) {
+  Model(..model, theme: model.theme |> transform)
+}
+
+/// Retorna o input id.
+pub fn id(input) {
+  let Model(id:, ..) = input
+  id
+}
+
+/// Retorna o tipo do input.
+pub fn type_(input) {
+  let Model(type_:, ..) = input
+  type_
+}
+
+/// Retorna o nome do input.
+pub fn name(input) {
+  let Model(name:, ..) = input
+  name
+}
+
+/// Retorna se o input é obrigatório.
+pub fn required(input) {
+  let Model(required:, ..) = input
+  required
+}
+
+/// Retorna o valor do input.
+pub fn value(input) {
+  let Model(value:, ..) = input
+  value
+}
+
 /// Converte a representação de um input em um elemento lustre.
 /// - id: Identificação do elemento input.
 /// - type_: Tipo do elemento input.
 /// - attributes: Atributos adicionais ao elemento input.
 pub fn view(
-  input: UIInput,
-  theme: theme.UITheme(lustre.UILustre),
+  input: Model,
   with attributes: List(a.Attribute(msg)),
 ) -> el.Element(msg) {
-  let UIInput(id:, type_:, value:, name:, required:) = input
+  let Model(id:, type_:, value:, name:, required:, theme:) = input
 
-  let attributes = attributes_by_type(type_, attributes)
+  let attributes = type_to_attributes(type_, attributes)
   let role = attribute_role_by_type(type_)
   let value =
     value
@@ -207,13 +244,19 @@ pub fn view(
 
 // ----------- Auxiliares (Interno) ------------
 
-fn attributes_by_type(type_, attributes) {
+fn type_to_attributes(type_, attributes) {
   case type_ {
-    Checkbox(checked:, sr_only:) -> [
+    Radio(name:, checked:) -> [
+      a.name(name),
       checked
         |> option.map(a.checked)
         |> option.unwrap(a.none()),
-      a.classes([#("sr-only", sr_only)]),
+      ..attributes
+    ]
+    Checkbox(checked:) -> [
+      checked
+        |> option.map(a.checked)
+        |> option.unwrap(a.none()),
       ..attributes
     ]
     _ -> attributes
@@ -237,10 +280,10 @@ fn attribute_role_by_type(type_) -> a.Attribute(msg) {
     Month -> "month"
     DateTimeLocal -> "datetime-local"
     Search -> "search"
-    Radio -> "radio"
+    Radio(_, _) -> "radio"
     File -> "file"
     Hidden -> "hidden"
-    Checkbox(_, _) -> "checkbox"
+    Checkbox(_) -> "checkbox"
   }
   |> a.type_()
 }
