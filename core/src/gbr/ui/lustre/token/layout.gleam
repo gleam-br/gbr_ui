@@ -127,8 +127,6 @@ pub fn layout_rotate(layout: theme.UILayout) {
   }
 }
 
-/// Rotaciona o alinhamento de um tema de layout. (rotate-180)
-///
 pub fn alignment_rotate(align: theme.UIAlignment) {
   case align {
     theme.Start -> theme.End
@@ -365,19 +363,6 @@ pub fn size_gap_token(size: theme.UISize) -> lustre.UILustre {
     theme.SizeSm -> "gap-4"
     theme.SizeXs -> "gap-2"
     theme.SizeXxs -> "gap-1"
-  }
-  |> lustre.Class
-}
-
-pub fn size_shadown_token(size: theme.UISize) -> lustre.UILustre {
-  case size {
-    theme.SizeXxl -> "shadow-2xl"
-    theme.SizeXl -> "shadow-xl"
-    theme.SizeLg -> "shadow-lg"
-    theme.SizeMd -> "shadow-md"
-    theme.SizeSm -> "shadow-sm"
-    theme.SizeXs -> "shadow-xs"
-    theme.SizeXxs -> "shadow-2xs"
   }
   |> lustre.Class
 }

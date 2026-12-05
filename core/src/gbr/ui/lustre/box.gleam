@@ -1,6 +1,6 @@
 //// GBR: UI Box Layout.
 
-import gleam/option.{type Option, None, Some}
+import gleam/option.{Some}
 
 import gbr/ui/lustre
 import gbr/ui/lustre/token/layout

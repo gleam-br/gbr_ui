@@ -1,10 +1,11 @@
 //// GBR: UI Lustre Image
 
-import gbr/ui/theme
 import gleam/option.{type Option, None, Some}
+
 import lustre/attribute as a
 
 import gbr/ui/lustre
+import gbr/ui/theme
 
 /// Dados de controle da imagem
 pub opaque type Model {
@@ -43,8 +44,8 @@ pub fn with_width(image, width) {
 }
 
 /// Transforma o tema.
-pub fn with_theme(model, transform) {
-  Model(..model, theme: model.theme |> transform)
+pub fn with_theme(model, map) {
+  Model(..model, theme: map(model.theme))
 }
 
 /// Visualiza a imagem com o tema passado.

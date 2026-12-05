@@ -1,7 +1,5 @@
 //// GBR: UI UIElevation tema.
 
-import gleam/option.{None}
-
 import gbr/ui/theme
 
 pub fn flat(flat) {
