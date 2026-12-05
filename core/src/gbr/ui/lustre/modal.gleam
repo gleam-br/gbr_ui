@@ -55,11 +55,9 @@ pub fn view(model, a, e) {
 
   use <- bool.guard(!open, element.none())
 
-  lustre.div(
-    theme,
-    [attribute.open(True), closed_by_to_attribute(closed_by), ..a],
-    e,
-  )
+  let a = [attribute.open(True), closed_by_to_attribute(closed_by), ..a]
+
+  lustre.dialog(theme, a, e)
 }
 
 // --- Internal

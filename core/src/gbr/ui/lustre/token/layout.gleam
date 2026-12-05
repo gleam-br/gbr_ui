@@ -3,6 +3,38 @@
 import gbr/ui/lustre
 import gbr/ui/theme
 
+pub opaque type Ratio {
+  Ratio(String)
+  RatioSquare
+  RatioVideo
+  RatioAuto
+}
+
+pub fn ratio(value) {
+  Ratio(value)
+}
+
+pub fn ratio_square() {
+  RatioSquare
+}
+
+pub fn ratio_video() {
+  RatioVideo
+}
+
+pub fn ratio_auto() {
+  RatioAuto
+}
+
+pub fn ratio_token(ratio) {
+  case ratio {
+    Ratio(value) -> lustre.Class(value)
+    RatioSquare -> lustre.Class("aspect-square")
+    RatioVideo -> lustre.Class("aspect-video")
+    RatioAuto -> lustre.Class("aspect-auto")
+  }
+}
+
 pub fn flex_token() {
   lustre.Class("flex")
 }
@@ -298,15 +330,41 @@ pub fn content_token(align: theme.UIAlignment) -> lustre.UILustre {
   |> lustre.Class
 }
 
+pub fn size_margin_token(size: theme.UISize) -> lustre.UILustre {
+  case size {
+    theme.SizeXxl -> "m-12"
+    theme.SizeXl -> "m-10"
+    theme.SizeLg -> "m-8"
+    theme.SizeMd -> "m-6"
+    theme.SizeSm -> "m-4"
+    theme.SizeXs -> "m-2"
+    theme.SizeXxs -> "m-1"
+  }
+  |> lustre.Class
+}
+
+pub fn size_padding_token(size: theme.UISize) -> lustre.UILustre {
+  case size {
+    theme.SizeXxl -> "p-12"
+    theme.SizeXl -> "p-10"
+    theme.SizeLg -> "p-8"
+    theme.SizeMd -> "p-6"
+    theme.SizeSm -> "p-4"
+    theme.SizeXs -> "p-2"
+    theme.SizeXxs -> "p-1"
+  }
+  |> lustre.Class
+}
+
 pub fn size_gap_token(size: theme.UISize) -> lustre.UILustre {
   case size {
-    theme.SizeXxl -> "gap-10"
-    theme.SizeXl -> "gap-8"
-    theme.SizeLg -> "gap-6"
-    theme.SizeMd -> "gap-4"
-    theme.SizeSm -> "gap-2"
-    theme.SizeXs -> "gap-1"
-    theme.SizeXxs -> "gap-1/2"
+    theme.SizeXxl -> "gap-12"
+    theme.SizeXl -> "gap-10"
+    theme.SizeLg -> "gap-8"
+    theme.SizeMd -> "gap-6"
+    theme.SizeSm -> "gap-4"
+    theme.SizeXs -> "gap-2"
+    theme.SizeXxs -> "gap-1"
   }
   |> lustre.Class
 }

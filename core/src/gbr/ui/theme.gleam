@@ -332,11 +332,19 @@ pub fn with_base_to_tokens(
   UITheme(..theme, builder: UIBuilder(..theme.builder, base_to_tokens:))
 }
 
+pub fn use_base_to_tokens(theme, map) {
+  with_base_to_tokens(theme, map(theme.builder.base_to_tokens))
+}
+
 pub fn with_design_to_tokens(
   theme: UITheme(token),
   design_to_tokens,
 ) -> UITheme(token) {
   UITheme(..theme, builder: UIBuilder(..theme.builder, design_to_tokens:))
+}
+
+pub fn use_design_to_tokens(theme, map) {
+  with_design_to_tokens(theme, map(theme.builder.design_to_tokens))
 }
 
 pub fn with_stacking_to_tokens(
@@ -346,11 +354,19 @@ pub fn with_stacking_to_tokens(
   UITheme(..theme, builder: UIBuilder(..theme.builder, stacking_to_tokens:))
 }
 
+pub fn use_stackint_to_tokens(theme, map) {
+  with_stacking_to_tokens(theme, map(theme.builder.stacking_to_tokens))
+}
+
 pub fn with_elevation_to_tokens(
   theme: UITheme(token),
   elevation_to_tokens,
 ) -> UITheme(token) {
   UITheme(..theme, builder: UIBuilder(..theme.builder, elevation_to_tokens:))
+}
+
+pub fn use_elevation_to_tokens(theme, map) {
+  with_elevation_to_tokens(theme, map(theme.builder.elevation_to_tokens))
 }
 
 pub fn with_size_to_tokens(
@@ -360,6 +376,10 @@ pub fn with_size_to_tokens(
   UITheme(..theme, builder: UIBuilder(..theme.builder, size_to_tokens:))
 }
 
+pub fn use_size_to_tokens(theme, map) {
+  with_size_to_tokens(theme, map(theme.builder.size_to_tokens))
+}
+
 pub fn with_shape_to_tokens(
   theme: UITheme(token),
   shape_to_tokens,
@@ -367,11 +387,19 @@ pub fn with_shape_to_tokens(
   UITheme(..theme, builder: UIBuilder(..theme.builder, shape_to_tokens:))
 }
 
+pub fn use_shape_to_tokens(theme, map) {
+  with_shape_to_tokens(theme, map(theme.builder.shape_to_tokens))
+}
+
 pub fn with_layout_to_tokens(
   theme: UITheme(token),
   layout_to_tokens,
 ) -> UITheme(token) {
   UITheme(..theme, builder: UIBuilder(..theme.builder, layout_to_tokens:))
+}
+
+pub fn use_layout_to_tokens(theme, map) {
+  with_layout_to_tokens(theme, map(theme.builder.layout_to_tokens))
 }
 
 // --- Internal ---------------------------------------------------------------
