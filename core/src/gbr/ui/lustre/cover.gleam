@@ -22,5 +22,5 @@ fn with_theme(box) {
   let flex = display.flex_col_token()
   use <- box.with_theme(box)
 
-  [flex, lustre.Class("h-screen m-auto")]
+  [flex, lustre.Class("min-h-screen m-auto")]
 }
