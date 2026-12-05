@@ -12,8 +12,8 @@ pub opaque type Model {
 }
 
 pub opaque type Page(layout, content) {
-  PageLogin
-  PageHome(main: content)
   PageNotFound
+  PageLogin(login: content)
+  PageHome(main: content)
   PageCustom(layout: layout, main: content)
 }
