@@ -1,46 +1,56 @@
 //// GBR: UI Lustre Image
-//// Formatos como WebP e AVIF são recomendados, pois apresentam um desempenho
-//// muito superior ao de PNG, JPEG e GIF, tanto para imagens estáticas quanto
-//// imagens animadas.
 
 import gleam/option.{type Option, None, Some}
+
 import lustre/attribute as a
 
 import gbr/ui/lustre
+import gbr/ui/theme
 
 /// Dados de controle da imagem
-pub type UIImage {
-  UIImage(src: String, alt: String, height: Option(Int), width: Option(Int))
+pub opaque type Model {
+  Model(
+    src: String,
+    alt: String,
+    height: Option(Int),
+    width: Option(Int),
+    theme: theme.UITheme(lustre.UILustre),
+  )
 }
 
 /// Cria nova imagem contendo os atributos obrigatórios.
 pub fn new(src, alt) {
-  UIImage(src:, alt:, height: None, width: None)
+  Model(src:, alt:, height: None, width: None, theme: theme.new())
 }
 
 /// Altera o caminho do path da imagem.
 pub fn with_src(image, src) {
-  UIImage(..image, src:)
+  Model(..image, src:)
 }
 
 /// Altera o texto alternativo da imagem, para a11y.
 pub fn with_alt(image, alt) {
-  UIImage(..image, alt:)
+  Model(..image, alt:)
 }
 
 /// Altera o tamanho original da altura da imagem.
 pub fn with_height(image, height) {
-  UIImage(..image, height: Some(height))
+  Model(..image, height: Some(height))
 }
 
 /// Altera o tamanho original da largura da imagem.
 pub fn with_width(image, width) {
-  UIImage(..image, width: Some(width))
+  Model(..image, width: Some(width))
+}
+
+/// Transforma o tema.
+pub fn with_theme(model, map) {
+  Model(..model, theme: map(model.theme))
 }
 
 /// Visualiza a imagem com o tema passado.
-pub fn view(image, theme, a) {
-  let UIImage(src:, alt:, height:, width:) = image
+pub fn view(image, attributes) {
+  let Model(src:, alt:, height:, width:, theme:) = image
 
   let height =
     height
@@ -51,7 +61,7 @@ pub fn view(image, theme, a) {
     |> option.map(a.width)
     |> option.unwrap(a.none())
 
-  let attributes = [a.src(src), a.alt(alt), height, width, ..a]
+  let attributes = [a.src(src), a.alt(alt), height, width, ..attributes]
 
   lustre.img(theme, attributes)
 }
