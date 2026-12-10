@@ -72,6 +72,12 @@ function gleamUriFromJsUrl(url) {
   );
 };
 
+// API Events
+
+export function addEventListener(element, name, handler) {
+  element.addEventListener(name, handler);
+}
+
 // --- API Timers (sem vazamento de chaves em cacheTimerID) --------------------
 
 const cacheTimerID = {};
@@ -175,6 +181,13 @@ export function darkmodeToggleClass(selector, toggleSelector, force) {
     return element.classList.toggle(toggleSelector, forcedValue);
   }
   return forcedValue !== undefined ? Boolean(forcedValue) : true;
+}
+
+export function darkmodeOnPrefersDark(callback) {
+  const media = globalThis?.window.matchMedia("(prefers-color-scheme: dark)");
+  const handler = () => callback(media.matches);
+  addEventListener(media, "change", handler);
+  handler();
 }
 
 // --- API Storage -------------------------------------------------------------

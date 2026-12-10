@@ -14,6 +14,7 @@ pub opaque type Model {
     height: Int,
     width: Int,
     rotate: Bool,
+    class: Option(String),
     fill: Option(String),
     paths: List(Path),
     theme: theme.UITheme(lustre.UILustre),
@@ -44,6 +45,10 @@ pub fn new_path(draw) -> Path {
     stroke_linejoin: None,
     stroke_width: None,
   )
+}
+
+pub fn with_class(svg, class) {
+  Model(..svg, class: Some(class))
 }
 
 pub fn with_fill(svg, fill) {
@@ -83,6 +88,7 @@ pub fn new(w width, h height) -> Model {
     width:,
     height:,
     rotate: False,
+    class: None,
     fill: None,
     paths: [],
     theme: theme.new(),
