@@ -9,7 +9,7 @@ import gbr/ui/javascript
 pub const default_max_items = 5
 
 /// Prefixo determinístico dos identificadores de temporizador de cada `Toast`.
-pub const default_timer_prefix = "gbr_ui_web_timer_"
+pub const default_timer_prefix = "gbr_javascript:timer"
 
 /// Notificação temporária vinculada a um identificador e `timer_id` único.
 pub opaque type Timer(timer) {
