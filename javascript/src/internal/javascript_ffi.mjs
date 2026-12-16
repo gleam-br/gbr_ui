@@ -3,6 +3,7 @@
 import {
   Result$Ok,
   Result$Error,
+  toList,
 } from "../gleam.mjs";
 
 import {
@@ -71,6 +72,8 @@ function gleamUriFromJsUrl(url) {
     url.hash ? Option$Some(url.hash.slice(1)) : Option$None(),
   );
 };
+
+// --- Effects (escondendo Promise, etc)
 
 export function effectResolve(value) {
   return Promise.resolve(value);
@@ -368,4 +371,85 @@ export function fileDownloadSaveAs(
       URL.revokeObjectURL(url);
     }, 200);
   }, "Error download file");
+}
+
+// --- URLSearchParams (Wrapper imutavel / clone-on-write) ---------------------
+
+export function newUrlSearchParams(query) {
+  return new URLSearchParams(query);
+}
+
+export function urlSearchParamsFromList(entries) {
+  return new URLSearchParams(entries.toArray());
+}
+
+export function urlSearchParamsSize(params) {
+  return params.size;
+}
+
+export function urlSearchParamsInstanceGet(params, key) {
+  const value = params.get(key);
+  return value !== null ? newOk(value) : newError(undefined);
+}
+
+export function urlSearchParamsGetAll(params, key) {
+  return toList(params.getAll(key));
+}
+
+export function urlSearchParamsHas(params, key) {
+  return params.has(key);
+}
+
+export function urlSearchParamsHasValue(params, key, value) {
+  return params.has(key, value);
+}
+
+export function urlSearchParamsAppend(params, key, value) {
+  const next = new URLSearchParams(params);
+  next.append(key, value);
+  return next;
+}
+
+export function urlSearchParamsSet(params, key, value) {
+  const next = new URLSearchParams(params);
+  next.set(key, value);
+  return next;
+}
+
+export function urlSearchParamsDelete(params, key) {
+  const next = new URLSearchParams(params);
+  next.delete(key);
+  return next;
+}
+
+export function urlSearchParamsDeleteValue(params, key, value) {
+  const next = new URLSearchParams(params);
+  next.delete(key, value);
+  return next;
+}
+
+export function urlSearchParamsSort(params) {
+  const next = new URLSearchParams(params);
+  next.sort();
+  return next;
+}
+
+export function urlSearchParamsKeys(params) {
+  return toList(Array.from(params.keys()));
+}
+
+export function urlSearchParamsValues(params) {
+  return toList(Array.from(params.values()));
+}
+
+export function urlSearchParamsEntries(params) {
+  return toList(Array.from(params.entries()));
+}
+
+export function urlSearchParamsForEach(params, callback) {
+  params.forEach((value, key) => callback(key, value));
+}
+
+export function urlSearchParamsToString(params) {
+  return params.toString();
 }
