@@ -72,6 +72,53 @@ function gleamUriFromJsUrl(url) {
   );
 };
 
+export function effectResolve(value) {
+  return Promise.resolve(value);
+}
+
+export function effectMap(effect, fun) {
+  return effect.then(fun);
+}
+
+export function effectThen(effect, fun) {
+  return effect.then(fun);
+}
+
+export function effectPerform(effect, callback) {
+  effect.then(callback);
+}
+
+// --- API Window / Navigator
+
+export function windownPrint() {
+  return maybe(() => globalThis?.window?.print(), "Error window print");
+}
+
+export function windownIsOnline() {
+  return maybe(() => {
+    if (typeof globalThis?.navigator?.onLine !== "boolean") {
+      throw new Error("navigator.onLine not available");
+    }
+    return globalThis.navigator.onLine;
+  }, "Error windown is online");
+}
+
+export function windownAddEventListener(name, handler) {
+  return maybe(() => window.addEventListener(name, handler),
+    "Error windown add event listener");
+}
+
+
+export function navigatorShare(title, message) {
+  return maybeAsync(() => globalThis.navigator.share({ title, text: message }),
+      "Error in navigator share");
+}
+
+export function navigatorCliboardWriteText(text){
+  return maybeAsync(() => globalThis?.navigator.clipboard.writeText(text),
+      "Error cliboard write text")
+}
+
 // API Events
 
 export function addEventListener(element, name, handler) {
@@ -105,14 +152,21 @@ export function hasTimer(timerID) {
 // --- API Variáveis de Ambiente -----------------------------------------------
 
 export function getEnv(key) {
-  try {
-    if (import.meta && import.meta.env && import.meta.env[key]) {
-      return newOk(import.meta.env[key]);
-    }
-    return newError(undefined);
-  } catch (_error) {
-    return newError(undefined);
+  if (
+    typeof import.meta !== "undefined" &&
+    import.meta.env &&
+    import.meta.env[key]
+  ) {
+    return newOk(import.meta.env[key]);
   }
+  if (
+    typeof process !== "undefined" &&
+    process.env &&
+    process.env[key]
+  ) {
+    return newOk(process.env[key]);
+  }
+  return newError(undefined);
 }
 
 // --- API Window Location -----------------------------------------------------
@@ -184,7 +238,10 @@ export function darkmodeToggleClass(selector, toggleSelector, force) {
 }
 
 export function darkmodeOnPrefersDark(callback) {
-  const media = globalThis?.window.matchMedia("(prefers-color-scheme: dark)");
+  const media = globalThis?.window?.matchMedia?.("(prefers-color-scheme: dark)");
+  if (!media) {
+    return;
+  }
   const handler = () => callback(media.matches);
   addEventListener(media, "change", handler);
   handler();
@@ -210,15 +267,21 @@ export async function storageEstimate(storageManager) {
 }
 
 export async function storageDirectory(storageManager) {
-  return await maybeAsync(storageManager.getDirectory, "Error directory");
+  return await maybeAsync(
+    () => storageManager.getDirectory(),
+    "Error directory",
+  );
 }
 
 export async function storagePersist(storageManager) {
-  return await maybeAsync(storageManager.persist, "Error persist");
+  return await maybeAsync(() => storageManager.persist(), "Error persist");
 }
 
 export async function storagePersisted(storageManager) {
-  return await maybeAsync(storageManager.persisted, "Error persisted");
+  return await maybeAsync(
+    () => storageManager.persisted(),
+    "Error persisted",
+  );
 }
 
 export function localStorage() {

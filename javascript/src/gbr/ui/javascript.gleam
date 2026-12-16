@@ -10,6 +10,65 @@ pub type TimerID =
 /// Objeto de armazenamento Web Storage (`localStorage` ou `sessionStorage`).
 pub type Storage
 
+/// Efeito colateral assíncrono que encapsula uma operação sem expor `Promise`.
+pub type Effect(a)
+
+/// Gerenciador de armazenamento da API `navigator.storage`.
+pub type StorageManager
+
+/// Diretório raiz do Origin Private File System (`FileSystemDirectoryHandle`).
+pub type DirectoryHandle
+
+// --- Combinadores de efeito colateral assíncrono ----------------------------
+
+/// Cria um `Effect` já resolvido com `value`.
+@external(javascript, "../../internal/javascript_ffi.mjs", "effectResolve")
+pub fn effect_resolve(value: a) -> Effect(a)
+
+/// Transforma o valor produzido por um `Effect`.
+@external(javascript, "../../internal/javascript_ffi.mjs", "effectMap")
+pub fn effect_map(effect: Effect(a), fun: fn(a) -> b) -> Effect(b)
+
+/// Encadeia outro `Effect` a partir do resultado do efeito anterior.
+@external(javascript, "../../internal/javascript_ffi.mjs", "effectThen")
+pub fn effect_then(effect: Effect(a), fun: fn(a) -> Effect(b)) -> Effect(b)
+
+/// Executa o `Effect` e invoca `callback` ao concluir.
+@external(javascript, "../../internal/javascript_ffi.mjs", "effectPerform")
+pub fn effect_perform(effect: Effect(a), callback: fn(a) -> Nil) -> Nil
+
+// --- Window, Navigator e Eventos ---------------------------------------------
+
+@external(javascript, "../../internal/javascript_ffi.mjs", "windownPrint")
+pub fn window_print() -> Result(Nil, String)
+
+@external(javascript, "../../internal/javascript_ffi.mjs", "windownIsOnline")
+pub fn window_is_online() -> Result(Bool, String)
+
+@external(javascript, "../../internal/javascript_ffi.mjs", "windownAddEventListener")
+pub fn window_add_event_listener(
+  name: String,
+  handler: fn(event) -> Nil,
+) -> Result(Nil, String)
+
+@external(javascript, "../../internal/javascript_ffi.mjs", "navigatorShare")
+pub fn navigator_share(
+  title: String,
+  message: String,
+) -> Effect(Result(Nil, String))
+
+@external(javascript, "../../internal/javascript_ffi.mjs", "navigatorCliboardWriteText")
+pub fn navigator_clipboard_write_text(
+  text: String,
+) -> Effect(Result(Nil, String))
+
+@external(javascript, "../../internal/javascript_ffi.mjs", "addEventListener")
+pub fn add_event_listener(
+  element: element,
+  name: String,
+  handler: fn(event) -> Nil,
+) -> Nil
+
 // --- Associações gerais e temporizadores -------------------------------------
 
 @external(javascript, "../../internal/javascript_ffi.mjs", "getEnv")
@@ -57,7 +116,30 @@ pub fn darkmode_toggle_class(
 @external(javascript, "../../internal/javascript_ffi.mjs", "darkmodeOnPrefersDark")
 pub fn darkmode_on_prefers_dark(callback: fn(Bool) -> Nil) -> Nil
 
-// --- Associações de Web Storage (`localStorage` / `sessionStorage`) ----------
+// --- Associações de Web Storage e StorageManager -----------------------------
+
+@external(javascript, "../../internal/javascript_ffi.mjs", "getStorage")
+pub fn get_storage() -> Result(StorageManager, String)
+
+@external(javascript, "../../internal/javascript_ffi.mjs", "storageEstimate")
+pub fn storage_estimate(
+  storage_manager: StorageManager,
+) -> Effect(Result(#(Int, Int), String))
+
+@external(javascript, "../../internal/javascript_ffi.mjs", "storageDirectory")
+pub fn storage_directory(
+  storage_manager: StorageManager,
+) -> Effect(Result(DirectoryHandle, String))
+
+@external(javascript, "../../internal/javascript_ffi.mjs", "storagePersist")
+pub fn storage_persist(
+  storage_manager: StorageManager,
+) -> Effect(Result(Bool, String))
+
+@external(javascript, "../../internal/javascript_ffi.mjs", "storagePersisted")
+pub fn storage_persisted(
+  storage_manager: StorageManager,
+) -> Effect(Result(Bool, String))
 
 @external(javascript, "../../internal/javascript_ffi.mjs", "localStorage")
 pub fn local_storage() -> Result(Storage, String)
@@ -90,11 +172,11 @@ pub fn storage_clear(storage: Storage) -> Result(Nil, String)
 // --- Auxiliares de download de arquivos --------------------------------------
 
 /// Salva o conteúdo binário em um arquivo local no navegador.
-@external(javascript, "./javascript_ffi.mjs", "fileDownloadSaveAs")
+@external(javascript, "../../internal/javascript_ffi.mjs", "fileDownloadSaveAs")
 pub fn file_save_as(content: BitArray, filename: String) -> Result(Nil, String)
 
 /// Salva o conteúdo binário em um arquivo local especificando o MIME type.
-@external(javascript, "./javascript_ffi.mjs", "fileDownloadSaveAs")
+@external(javascript, "../../internal/javascript_ffi.mjs", "fileDownloadSaveAs")
 pub fn file_save_as_mime_type(
   content: BitArray,
   filename: String,
