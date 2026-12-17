@@ -50,6 +50,11 @@ pub fn with_closed_by(model: Model, closed_by: ClosedBy) -> Model {
   Model(..model, closed_by: Some(closed_by))
 }
 
+/// Transforma o tema do elemento `<dialog>`.
+pub fn with_theme(model: Model, map) -> Model {
+  Model(..model, theme: map(model.theme))
+}
+
 pub fn view(model, a, e) {
   let Model(theme:, open:, closed_by:) = model
 

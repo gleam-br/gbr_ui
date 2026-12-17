@@ -40,7 +40,7 @@ pub fn with_theme_shape(model, shape) {
 }
 
 pub fn with_theme_stacking(model, stacking) {
-  Model(..model, theme: model.theme |> theme.with_shape(stacking |> Some))
+  Model(..model, theme: model.theme |> theme.with_stacking(stacking |> Some))
 }
 
 pub fn with_theme_elevation(model, elevation) {

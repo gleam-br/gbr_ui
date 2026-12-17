@@ -1,6 +1,6 @@
 //// GBR: UI App Framework Context inicial.
 
-import gleam/option.{type Option, None}
+import gleam/option.{type Option, None, Some}
 
 import gbr/ui/app/darkmode
 import gbr/ui/app/logger
@@ -45,4 +45,15 @@ pub fn with_mode(model, mode) {
 /// Altera o logger da app.
 pub fn with_logger(model, logger) {
   Model(..model, logger:)
+}
+
+/// Define a configuracao de darkmode do contexto.
+pub fn with_darkmode(model, dm) {
+  Model(..model, darkmode: Some(dm))
+}
+
+/// Retorna a configuracao de darkmode do contexto.
+pub fn darkmode(model) -> Option(darkmode.Model) {
+  let Model(darkmode:, ..) = model
+  darkmode
 }

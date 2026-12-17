@@ -60,7 +60,7 @@ pub fn right_top(model) {
 }
 
 pub fn right_bottom(model) {
-  display.layout_absolute_end_start() |> with_layout(model, _)
+  display.layout_absolute_end_end() |> with_layout(model, _)
 }
 
 pub fn view(model, a, e) {

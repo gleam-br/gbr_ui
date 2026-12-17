@@ -25,6 +25,11 @@ pub fn with_design(model, design) {
   Model(..model, theme: model.theme |> theme.with_design_to_tokens(design))
 }
 
+/// Transforma o tema do indicador.
+pub fn with_theme(model, map) {
+  Model(..model, theme: map(model.theme))
+}
+
 pub fn view(model) {
   let Model(theme:, ..) = model
 
@@ -33,4 +38,5 @@ pub fn view(model) {
 
 // --- Internal
 
-const indicator_token = lustre.Class("bottom-0 right-0 h-4 max-w-4 rounded-full")
+const indicator_token =
+  lustre.Class("bottom-0 right-0 " <> "h-4 max-w-4 rounded-full")

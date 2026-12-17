@@ -44,6 +44,16 @@ pub fn render_wrapper(render, wrapper) {
   Render(..render, wrapper:)
 }
 
+/// Transforma o tema do elemento `<header>`.
+pub fn with_theme(model: Model, map) -> Model {
+  Model(theme: grouped.map(model.theme, IdHeader, map))
+}
+
+/// Transforma o tema do wrapper interno do cabecalho.
+pub fn with_theme_wrapper(model: Model, map) -> Model {
+  Model(theme: grouped.map(model.theme, IdWrapper, map))
+}
+
 pub fn view(render, inner, a, e) {
   let Render(model:, wrapper: wrapper_attributes) = render
   let Model(theme:) = model
@@ -51,7 +61,8 @@ pub fn view(render, inner, a, e) {
   let header = theme |> grouped.get(IdHeader) |> result.unwrap(theme.new())
   let wrapper = theme |> grouped.get(IdWrapper) |> result.unwrap(theme.new())
 
-  lustre.header(header, a, [lustre.div(wrapper, wrapper_attributes, inner), ..e])
+  let inner_div = lustre.div(wrapper, wrapper_attributes, inner)
+  lustre.header(header, a, [inner_div, ..e])
 }
 
 // --- Internal
@@ -61,10 +72,11 @@ const header_token = lustre.Class("sticky top-0 w-full")
 const wrapper_token = lustre.Class("grow xl:flex-row")
 
 fn theme_header() {
+  let to_stack = fn(stack) { [display.stacking_token(stack)] }
   theme.new()
   |> theme.with_stacking(theme.StackSticky |> Some)
   |> theme.with_base_to_tokens(fn() { [header_token, display.flex_token()] })
-  |> theme.with_stacking_to_tokens(fn(stack) { [display.stacking_token(stack)] })
+  |> theme.with_stacking_to_tokens(to_stack)
 }
 
 fn theme_wrapper() {
