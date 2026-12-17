@@ -16,38 +16,32 @@ pub fn new(load, save, delete) {
   Model(load, save, delete)
 }
 
-pub fn save_to_effect(model, on_success, on_error) {
+pub fn save_to_effect(model, callback) {
   let Model(save:, ..) = model
 
   fn(data) {
     use dispatch <- effect.from
 
-    case save(data) {
-      Ok(res) -> res |> on_success |> dispatch
-      Error(err) -> err |> on_error |> dispatch
-    }
+    save(data) |> callback |> dispatch
   }
 }
 
-pub fn load_to_effect(model, on_success, on_error) {
+pub fn load_to_effect(model, callback) {
   let Model(load:, ..) = model
-  to_effect(load, on_success, on_error)
+  to_effect(load, callback)
 }
 
-pub fn delete_to_effect(model, on_success, on_error) {
+pub fn delete_to_effect(model, callback) {
   let Model(delete:, ..) = model
-  to_effect(delete, on_success, on_error)
+  to_effect(delete, callback)
 }
 
 // --- Interno
 
-fn to_effect(func, on_success, on_error) {
+fn to_effect(func, callback) {
   fn() {
     use dispatch <- effect.from
 
-    case func() {
-      Ok(res) -> res |> on_success |> dispatch
-      Error(err) -> err |> on_error |> dispatch
-    }
+    func() |> callback |> dispatch
   }
 }
