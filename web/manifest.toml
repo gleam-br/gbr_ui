@@ -7,9 +7,11 @@
 # You should check this file into your source control repository.
 
 packages = [
-  { name = "gbr_ui", version = "1.1.2", build_tools = ["gleam"], requirements = ["gleam_stdlib", "lustre"], source = "local", path = "../core" },
-  { name = "gbr_ui_javascript", version = "1.0.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], source = "local", path = "../javascript" },
+  { name = "gbr_js", version = "1.0.5-alpha", build_tools = ["gleam"], requirements = ["gleam_javascript", "gleam_stdlib"], source = "local", path = "../../gbr_js" },
+  { name = "gbr_ui", version = "1.1.2", build_tools = ["gleam"], requirements = ["gleam_json", "gleam_stdlib", "justin", "lustre"], source = "local", path = "../core" },
+  { name = "gbr_ui_javascript", version = "1.0.0", build_tools = ["gleam"], requirements = ["gbr_js", "gleam_javascript", "gleam_stdlib"], source = "local", path = "../javascript" },
   { name = "gleam_erlang", version = "1.3.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "gleam_erlang", source = "hex", outer_checksum = "1124AD3AA21143E5AF0FC5CF3D9529F6DB8CA03E43A55711B60B6B7B3874375C" },
+  { name = "gleam_javascript", version = "1.0.1", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "gleam_javascript", source = "hex", outer_checksum = "D542C4B4F40E942F5D3372D524419FA521A7BB92D621AF696CC286E89D882D55" },
   { name = "gleam_json", version = "3.1.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "gleam_json", source = "hex", outer_checksum = "44FDAA8847BE8FC48CA7A1C089706BD54BADCC4C45B237A992EDDF9F2CDB2836" },
   { name = "gleam_otp", version = "1.3.0", build_tools = ["gleam"], requirements = ["gleam_erlang", "gleam_stdlib"], otp_app = "gleam_otp", source = "hex", outer_checksum = "DE4CA6850842F0266EE95317A25DD6A0A0F20CDFAB7C0ADC2E63251D7C3C72EC" },
   { name = "gleam_stdlib", version = "1.3.1", build_tools = ["gleam"], requirements = [], otp_app = "gleam_stdlib", source = "hex", outer_checksum = "69D902D3C23D5559956C5C1A2FAFD5B33CFEC98BD0E9BDD9309A45F2BA9FBA7D" },

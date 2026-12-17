@@ -1,87 +1,107 @@
 //// GBR: Wrapper Gleam para a API nativa `URLSearchParams` do JavaScript.
 
-/// Instância opaca de `URLSearchParams` manipulada via FFI.
-pub type UrlSearchParams
+import gbr/js/url_search_params as gbr_usp
+
+/// Instância opaca de `URLSearchParams` delegada para `gbr_js`.
+pub type UrlSearchParams =
+  gbr_usp.UrlSearchParams
 
 /// Cria uma instância de `UrlSearchParams` a partir de uma query string.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "newUrlSearchParams")
-pub fn new(query: String) -> UrlSearchParams
+pub fn new(query: String) -> UrlSearchParams {
+  gbr_usp.new(query)
+}
 
 /// Cria uma instância de `UrlSearchParams` a partir de uma lista de pares.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsFromList")
-pub fn from_list(entries: List(#(String, String))) -> UrlSearchParams
+pub fn from_list(entries: List(#(String, String))) -> UrlSearchParams {
+  gbr_usp.from_list(entries)
+}
 
 /// Retorna a quantidade total de entradas de parâmetros de busca.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsSize")
-pub fn size(params: UrlSearchParams) -> Int
+pub fn size(params: UrlSearchParams) -> Int {
+  gbr_usp.size(params)
+}
 
 /// Retorna o primeiro valor associado a `key`, ou `Error(Nil)` se ausente.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsInstanceGet")
-pub fn get(params: UrlSearchParams, key: String) -> Result(String, Nil)
+pub fn get(params: UrlSearchParams, key: String) -> Result(String, Nil) {
+  gbr_usp.get(params, key)
+}
 
 /// Retorna todos os valores associados a `key` na ordem de inserção.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsGetAll")
-pub fn get_all(params: UrlSearchParams, key: String) -> List(String)
+pub fn get_all(params: UrlSearchParams, key: String) -> List(String) {
+  gbr_usp.get_all(params, key)
+}
 
 /// Verifica se existe ao menos um parâmetro com o nome `key`.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsHas")
-pub fn has(params: UrlSearchParams, key: String) -> Bool
+pub fn has(params: UrlSearchParams, key: String) -> Bool {
+  gbr_usp.has(params, key)
+}
 
 /// Verifica se existe um parâmetro `key` com o valor exato `value`.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsHasValue")
-pub fn has_value(params: UrlSearchParams, key: String, value: String) -> Bool
+pub fn has_value(params: UrlSearchParams, key: String, value: String) -> Bool {
+  gbr_usp.has_value(params, key, value)
+}
 
 /// Retorna nova instância com o par `(key, value)` adicionado ao final.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsAppend")
 pub fn append(
   params: UrlSearchParams,
   key: String,
   value: String,
-) -> UrlSearchParams
+) -> UrlSearchParams {
+  gbr_usp.append(params, key, value)
+}
 
 /// Retorna nova instância definindo `value` como único valor de `key`.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsSet")
 pub fn set(
   params: UrlSearchParams,
   key: String,
   value: String,
-) -> UrlSearchParams
+) -> UrlSearchParams {
+  gbr_usp.set(params, key, value)
+}
 
 /// Retorna nova instância removendo todas as ocorrências de `key`.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsDelete")
-pub fn delete(params: UrlSearchParams, key: String) -> UrlSearchParams
+pub fn delete(params: UrlSearchParams, key: String) -> UrlSearchParams {
+  gbr_usp.delete(params, key)
+}
 
 /// Retorna nova instância removendo apenas entradas `(key, value)`.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsDeleteValue")
 pub fn delete_value(
   params: UrlSearchParams,
   key: String,
   value: String,
-) -> UrlSearchParams
+) -> UrlSearchParams {
+  gbr_usp.delete_value(params, key, value)
+}
 
 /// Retorna nova instância com os parâmetros ordenados por nome da chave.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsSort")
-pub fn sort(params: UrlSearchParams) -> UrlSearchParams
+pub fn sort(params: UrlSearchParams) -> UrlSearchParams {
+  gbr_usp.sort(params)
+}
 
 /// Retorna a lista de nomes de chaves na ordem atual.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsKeys")
-pub fn keys(params: UrlSearchParams) -> List(String)
+pub fn keys(params: UrlSearchParams) -> List(String) {
+  gbr_usp.keys(params)
+}
 
 /// Retorna a lista de valores na ordem atual.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsValues")
-pub fn values(params: UrlSearchParams) -> List(String)
+pub fn values(params: UrlSearchParams) -> List(String) {
+  gbr_usp.values(params)
+}
 
 /// Retorna a lista de pares `#(key, value)` na ordem atual.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsEntries")
-pub fn entries(params: UrlSearchParams) -> List(#(String, String))
+pub fn entries(params: UrlSearchParams) -> List(#(String, String)) {
+  gbr_usp.to_list(params)
+}
 
 /// Executa `callback(key, value)` para cada entrada na ordem atual.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsForEach")
 pub fn for_each(
   params: UrlSearchParams,
   callback: fn(String, String) -> Nil,
-) -> Nil
+) -> Nil {
+  gbr_usp.for_each(params, callback)
+}
 
 /// Serializa os parâmetros em uma query string sem o prefixo `?`.
-@external(javascript, "../../../internal/javascript_ffi.mjs", "urlSearchParamsToString")
-pub fn to_string(params: UrlSearchParams) -> String
+pub fn to_string(params: UrlSearchParams) -> String {
+  gbr_usp.to_string(params)
+}

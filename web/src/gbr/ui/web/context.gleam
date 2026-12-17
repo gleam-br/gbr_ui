@@ -8,8 +8,6 @@ pub type Mode {
   Custom(String)
 }
 
-pub opaque type Context{
-  Context(
-
-  )
+pub opaque type Context {
+  Context
 }

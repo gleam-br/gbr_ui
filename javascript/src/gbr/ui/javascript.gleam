@@ -1,67 +1,105 @@
-//// GBR: UI Javascript FFI
+//// GBR: UI Javascript FFI (Facade compatível sobre `gbr_js`)
 
+import gleam/javascript/promise
 import gleam/option.{type Option}
+import gleam/result
 import gleam/uri
 
-/// Identificador do temporizador criado na memória para o setTimeout/setInterval.
+import gbr/js/clipboard as js_clipboard
+import gbr/js/darkmode as js_darkmode
+import gbr/js/env as js_env
+import gbr/js/file as js_file
+import gbr/js/file_system as js_fs
+import gbr/js/global as js_global
+import gbr/js/history as js_history
+import gbr/js/location as js_location
+import gbr/js/navigator as js_navigator
+import gbr/js/storage as js_storage
+
+/// Identificador do temporizador criado na memória para o setTimeout.
 pub type TimerID =
   String
 
 /// Objeto de armazenamento Web Storage (`localStorage` ou `sessionStorage`).
-pub type Storage
+pub type Storage =
+  js_storage.Storage
 
 /// Efeito colateral assíncrono que encapsula uma operação sem expor `Promise`.
-pub type Effect(a)
+pub type Effect(a) =
+  promise.Promise(a)
 
 /// Gerenciador de armazenamento da API `navigator.storage`.
-pub type StorageManager
+pub type StorageManager =
+  js_storage.StorageManager
 
-/// Diretório raiz do Origin Private File System (`FileSystemDirectoryHandle`).
-pub type DirectoryHandle
+/// Diretório raiz do Origin Private File System.
+pub type DirectoryHandle =
+  js_fs.DirectoryHandle
 
 // --- Combinadores de efeito colateral assíncrono ----------------------------
 
 /// Cria um `Effect` já resolvido com `value`.
-@external(javascript, "../../internal/javascript_ffi.mjs", "effectResolve")
-pub fn effect_resolve(value: a) -> Effect(a)
+pub fn effect_resolve(value: a) -> Effect(a) {
+  promise.resolve(value)
+}
 
 /// Transforma o valor produzido por um `Effect`.
-@external(javascript, "../../internal/javascript_ffi.mjs", "effectMap")
-pub fn effect_map(effect: Effect(a), fun: fn(a) -> b) -> Effect(b)
+pub fn effect_map(effect: Effect(a), fun: fn(a) -> b) -> Effect(b) {
+  promise.map(effect, fun)
+}
 
 /// Encadeia outro `Effect` a partir do resultado do efeito anterior.
-@external(javascript, "../../internal/javascript_ffi.mjs", "effectThen")
-pub fn effect_then(effect: Effect(a), fun: fn(a) -> Effect(b)) -> Effect(b)
+pub fn effect_then(effect: Effect(a), fun: fn(a) -> Effect(b)) -> Effect(b) {
+  promise.await(effect, fun)
+}
 
 /// Executa o `Effect` e invoca `callback` ao concluir.
-@external(javascript, "../../internal/javascript_ffi.mjs", "effectPerform")
-pub fn effect_perform(effect: Effect(a), callback: fn(a) -> Nil) -> Nil
+pub fn effect_perform(effect: Effect(a), callback: fn(a) -> Nil) -> Nil {
+  let _ = promise.tap(effect, callback)
+  Nil
+}
 
 // --- Window, Navigator e Eventos ---------------------------------------------
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "windownPrint")
-pub fn window_print() -> Result(Nil, String)
+/// Imprime a página atual via `window.print()`.
+pub fn window_print() -> Result(Nil, String) {
+  js_global.print()
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "windownIsOnline")
-pub fn window_is_online() -> Result(Bool, String)
+/// Verifica `navigator.onLine`.
+pub fn window_is_online() -> Result(Bool, String) {
+  js_navigator.is_online()
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "windownAddEventListener")
+/// Registra listener de evento em `window`.
+@external(javascript, "../../internal/javascript_ffi.mjs", "winListen")
 pub fn window_add_event_listener(
   name: String,
   handler: fn(event) -> Nil,
 ) -> Result(Nil, String)
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "navigatorShare")
+/// Compartilha texto usando Web Share API (`navigator.share`).
 pub fn navigator_share(
   title: String,
   message: String,
-) -> Effect(Result(Nil, String))
+) -> Effect(Result(Nil, String)) {
+  use res <- promise.map(js_navigator.share(title, message))
+  case res {
+    Ok(Nil) -> Ok(Nil)
+    Error(js_navigator.ShareAborted) -> Error("Share aborted by user")
+    Error(js_navigator.ShareUnavailable(msg)) -> Error(msg)
+    Error(js_navigator.ShareFailed(msg)) -> Error(msg)
+  }
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "navigatorCliboardWriteText")
+/// Copia texto para a área de transferência (`navigator.clipboard`).
 pub fn navigator_clipboard_write_text(
   text: String,
-) -> Effect(Result(Nil, String))
+) -> Effect(Result(Nil, String)) {
+  js_clipboard.write_text(text)
+}
 
+/// Registra listener de evento diretamente em um elemento DOM.
 @external(javascript, "../../internal/javascript_ffi.mjs", "addEventListener")
 pub fn add_event_listener(
   element: element,
@@ -71,114 +109,187 @@ pub fn add_event_listener(
 
 // --- Associações gerais e temporizadores -------------------------------------
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "getEnv")
-pub fn env(key: String) -> Result(String, Nil)
+/// Lê variável de ambiente (`import.meta.env` ou `process.env`).
+pub fn env(key: String) -> Result(String, Nil) {
+  js_env.get(key)
+}
 
+/// Agenda timer nomeado com substituição idempotente por `timer_id`.
 @external(javascript, "../../internal/javascript_ffi.mjs", "setTimeout")
 pub fn set_timeout(timer_id: TimerID, delay: Int, callback: callback) -> Nil
 
+/// Cancela timer nomeado pelo `timer_id`.
 @external(javascript, "../../internal/javascript_ffi.mjs", "clearTimeout")
 pub fn clear_timeout(timer_id: TimerID) -> Nil
 
+/// Informa se existe timer ativo com `timer_id`.
 @external(javascript, "../../internal/javascript_ffi.mjs", "hasTimer")
 pub fn has_timer(timer_id: TimerID) -> Bool
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "locationOrigin")
-pub fn location_origin() -> Result(uri.Uri, String)
+/// Retorna `window.location.origin` parseado como `uri.Uri`.
+pub fn location_origin() -> Result(uri.Uri, String) {
+  use raw <- result.try(js_location.origin())
+  case raw {
+    "" -> Error("Empty location origin")
+    _ -> uri.parse(raw) |> result.replace_error("Invalid origin URI")
+  }
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "locationHref")
-pub fn location_href() -> Result(uri.Uri, String)
+/// Retorna `window.location.href` parseado como `uri.Uri`.
+pub fn location_href() -> Result(uri.Uri, String) {
+  use raw <- result.try(js_location.href())
+  case raw {
+    "" -> Error("Empty location href")
+    _ -> uri.parse(raw) |> result.replace_error("Invalid href URI")
+  }
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "locationRedirectTo")
-pub fn location_redirect_to(url: String) -> Nil
+/// Redireciona a aba atual para `url`.
+pub fn location_redirect_to(url: String) -> Nil {
+  let _ = js_location.load(url)
+  Nil
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "locationPushState")
-pub fn location_push_state(url: String) -> Nil
+/// Atualiza a URL do histórico via `history.pushState`.
+pub fn location_push_state(url: String) -> Nil {
+  let _ = js_history.push(url)
+  Nil
+}
 
 // --- Associações de preferência de tema (darkmode) ---------------------------
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "darkmodeMatchMedia")
-pub fn darkmode_match_media(selector: String) -> Bool
+/// Avalia `window.matchMedia(selector)`.
+pub fn darkmode_match_media(selector: String) -> Bool {
+  js_global.match_media(selector)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "darkmodeAddClass")
-pub fn darkmode_add_class(selector: String, class_name: String) -> Nil
+/// Adiciona `class_name` ao elemento correspondente a `selector`.
+pub fn darkmode_add_class(selector: String, class_name: String) -> Nil {
+  js_darkmode.add_class(selector, class_name)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "darkmodeRemoveClass")
-pub fn darkmode_remove_class(selector: String, class_name: String) -> Nil
+/// Remove `class_name` do elemento correspondente a `selector`.
+pub fn darkmode_remove_class(selector: String, class_name: String) -> Nil {
+  js_darkmode.remove_class(selector, class_name)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "darkmodeToggleClass")
+/// Alterna `class_name` no elemento correspondente a `selector`.
 pub fn darkmode_toggle_class(
   selector: String,
   class_name: String,
   force: Option(Bool),
-) -> Bool
+) -> Bool {
+  js_darkmode.toggle_class(selector, class_name, force)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "darkmodeOnPrefersDark")
-pub fn darkmode_on_prefers_dark(callback: fn(Bool) -> Nil) -> Nil
+/// Escuta mudanças de `(prefers-color-scheme: dark)`.
+pub fn darkmode_on_prefers_dark(callback: fn(Bool) -> Nil) -> Nil {
+  let _ = js_darkmode.on_prefers_dark(callback)
+  Nil
+}
 
 // --- Associações de Web Storage e StorageManager -----------------------------
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "getStorage")
-pub fn get_storage() -> Result(StorageManager, String)
+/// Obtém `navigator.storage`.
+pub fn get_storage() -> Result(StorageManager, String) {
+  js_storage.manager()
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "storageEstimate")
+/// Estima `#(quota, usage)` do `StorageManager`.
 pub fn storage_estimate(
   storage_manager: StorageManager,
-) -> Effect(Result(#(Int, Int), String))
+) -> Effect(Result(#(Int, Int), String)) {
+  use res <- promise.map(js_storage.estimate(storage_manager))
+  use est <- result.map(res)
+  #(est.quota_bytes, est.usage_bytes)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "storageDirectory")
+/// Obtém o diretório raiz OPFS do `StorageManager`.
 pub fn storage_directory(
   storage_manager: StorageManager,
-) -> Effect(Result(DirectoryHandle, String))
+) -> Effect(Result(DirectoryHandle, String)) {
+  js_storage.get_directory(storage_manager)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "storagePersist")
+/// Solicita persistência de armazenamento ao navegador.
 pub fn storage_persist(
   storage_manager: StorageManager,
-) -> Effect(Result(Bool, String))
+) -> Effect(Result(Bool, String)) {
+  js_storage.persist(storage_manager)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "storagePersisted")
+/// Verifica se o armazenamento está marcado como persistente.
 pub fn storage_persisted(
   storage_manager: StorageManager,
-) -> Effect(Result(Bool, String))
+) -> Effect(Result(Bool, String)) {
+  js_storage.persisted(storage_manager)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "localStorage")
-pub fn local_storage() -> Result(Storage, String)
+/// Obtém `window.localStorage`.
+pub fn local_storage() -> Result(Storage, String) {
+  js_storage.local()
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "sessionStorage")
-pub fn session_storage() -> Result(Storage, String)
+/// Obtém `window.sessionStorage`.
+pub fn session_storage() -> Result(Storage, String) {
+  js_storage.session()
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "storageLength")
-pub fn storage_length(storage: Storage) -> Int
+/// Quantidade de chaves em `storage`.
+pub fn storage_length(storage: Storage) -> Int {
+  js_storage.length(storage)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "storageKey")
-pub fn storage_key(storage: Storage, index: Int) -> Result(String, String)
+/// Chave na posição `index` de `storage`.
+pub fn storage_key(storage: Storage, index: Int) -> Result(String, String) {
+  js_storage.key(storage, index)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "storageGetItem")
-pub fn storage_get_item(storage: Storage, key: String) -> Result(String, String)
+/// Lê valor de `key` em `storage`.
+pub fn storage_get_item(
+  storage: Storage,
+  key: String,
+) -> Result(String, String) {
+  js_storage.get_item(storage, key)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "storageSetItem")
+/// Grava `value` em `key` no `storage`.
 pub fn storage_set_item(
   storage: Storage,
   key: String,
   value: String,
-) -> Result(Nil, String)
+) -> Result(Nil, String) {
+  js_storage.set_item(storage, key, value)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "storageRemoveItem")
-pub fn storage_remove_item(storage: Storage, key: String) -> Result(Nil, String)
+/// Remove `key` de `storage`.
+pub fn storage_remove_item(
+  storage: Storage,
+  key: String,
+) -> Result(Nil, String) {
+  js_storage.remove_item(storage, key)
+}
 
-@external(javascript, "../../internal/javascript_ffi.mjs", "storageClear")
-pub fn storage_clear(storage: Storage) -> Result(Nil, String)
+/// Limpa todas as chaves de `storage`.
+pub fn storage_clear(storage: Storage) -> Result(Nil, String) {
+  js_storage.clear(storage)
+}
 
 // --- Auxiliares de download de arquivos --------------------------------------
 
 /// Salva o conteúdo binário em um arquivo local no navegador.
-@external(javascript, "../../internal/javascript_ffi.mjs", "fileDownloadSaveAs")
-pub fn file_save_as(content: BitArray, filename: String) -> Result(Nil, String)
+pub fn file_save_as(
+  content: BitArray,
+  filename: String,
+) -> Result(Nil, String) {
+  js_file.download_bytes(filename, "application/octet-stream", content)
+}
 
 /// Salva o conteúdo binário em um arquivo local especificando o MIME type.
-@external(javascript, "../../internal/javascript_ffi.mjs", "fileDownloadSaveAs")
 pub fn file_save_as_mime_type(
   content: BitArray,
   filename: String,
   mime_type: String,
-) -> Result(Nil, String)
+) -> Result(Nil, String) {
+  js_file.download_bytes(filename, mime_type, content)
+}

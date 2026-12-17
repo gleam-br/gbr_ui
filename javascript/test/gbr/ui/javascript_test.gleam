@@ -4,6 +4,7 @@ import gleam/option.{type Option, None, Some}
 import gleam/uri
 
 import gbr/ui/javascript.{type Effect}
+import gbr/ui/javascript/timer
 
 type Ref(a)
 
@@ -479,4 +480,23 @@ pub fn file_save_as_test() {
       Ok(_) -> False
     }
   })
+}
+
+pub fn timer_evicts_oldest_when_exceeding_max_test() {
+  let q0 = timer.new()
+  let tid1 = timer.timer_id_for(q0, 1)
+  let #(q1, _) = timer.push(q0, "a")
+  javascript.set_timeout(tid1, 5000, fn() { Nil })
+  assert javascript.has_timer(tid1) == True
+
+  let #(q2, _) = timer.push(q1, "b")
+  let #(q3, _) = timer.push(q2, "c")
+  let #(q4, _) = timer.push(q3, "d")
+  let #(q5, _) = timer.push(q4, "e")
+  let #(q6, _) = timer.push(q5, "f")
+
+  assert timer.length(q6) == timer.default_max_items
+  assert javascript.has_timer(tid1) == False
+  let _ = timer.clear_all(q6)
+  Nil
 }

@@ -72,14 +72,13 @@ pub fn push(
   let next_identifier = identifier + 1
   let timer_id = timer_id_for(model, identifier)
   let timer = Timer(identifier:, timer_id:, timer:)
-  let items = [timer, ..items] |> list.take(max)
+  let #(kept, evicted) = list.split([timer, ..items], max)
   let Nil =
-    items
-    |> list.drop(max)
-    |> list.map(fn(evicted) { evicted.timer_id })
+    evicted
+    |> list.map(fn(removed) { removed.timer_id })
     |> list.each(javascript.clear_timeout)
 
-  #(Model(..model, next_identifier:, items:), timer)
+  #(Model(..model, next_identifier:, items: kept), timer)
 }
 
 /// Remove o `Toast` com `identifier` e cancela imediatamente seu `timer_id`.

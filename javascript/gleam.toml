@@ -9,10 +9,12 @@ licences = ["Apache-2.0"]
 links = []
 
 [dependencies]
-gleam_stdlib = "~> 1.0"
+gleam_stdlib = ">= 1.3.0 and < 2.0.0"
+gleam_javascript = ">= 1.0.0 and < 2.0.0"
+gbr_js = { path = "../../gbr_js" }
 
 [dev_dependencies]
-gleeunit = "~> 1.1"
+gleeunit = ">= 1.9.0 and < 2.0.0"
 
 [javascript]
 typescript_declarations = true
