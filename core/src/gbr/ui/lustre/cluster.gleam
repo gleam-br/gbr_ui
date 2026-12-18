@@ -1,31 +1,59 @@
-//// GBR: UI Cluster layout.
+//// GBR: UI Cluster Layout — Agrupamento horizontal com quebra natural.
 
-import gbr/ui/lustre
-import gbr/ui/lustre/box
+import gleam/option.{type Option, None, Some}
+
+import lustre/attribute.{type Attribute}
+import lustre/element.{type Element}
+
+import gbr/ui/lustre.{type UILustre}
 import gbr/ui/lustre/token/display
-import gbr/ui/theme
-import gbr/ui/theme/layout
+import gbr/ui/theme.{type Recipe, type UITheme}
 
+/// Modelo de cluster flex-wrap sem breakpoints opinativos.
 pub opaque type Model {
-  Model(box: box.Model)
+  Model(gap: Option(theme.UISize), theme: UITheme(UILustre))
 }
 
-pub fn new(box) {
-  Model(box:)
+/// Cria novo cluster flex-wrap.
+pub fn new() -> Model {
+  Model(gap: None, theme: theme.new())
 }
 
-pub fn view(model, a, e) {
-  let Model(box:) = model
-
-  box |> with_theme |> box.view(a, e)
+/// Define o espacamento semantico entre itens do cluster.
+pub fn with_gap(model: Model, gap: theme.UISize) -> Model {
+  Model(..model, gap: Some(gap))
 }
 
-fn with_theme(box) {
-  let layout = layout.flow_items(theme.Center, theme.Start)
-  let box = box |> box.with_theme_layout(layout)
-  let flex = display.flex_token()
+/// Transforma o tema do cluster de forma composicional.
+pub fn with_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
+  Model(..model, theme: map(model.theme))
+}
 
-  use <- box.with_theme(box)
+/// Aplica uma receita reutilizavel preservando o `Style`.
+pub fn with_recipe(model: Model, recipe: Recipe(UILustre)) -> Model {
+  Model(..model, theme: theme.with_recipe(model.theme, recipe))
+}
 
-  [flex, lustre.Class("flex-wrap lg:flex-col")]
+/// Renderiza o cluster preservando tokens adicionados pelo usuario.
+pub fn view(
+  model: Model,
+  attrs: List(Attribute(msg)),
+  children: List(Element(msg)),
+) -> Element(msg) {
+  let Model(gap:, theme:) = model
+  let gap_token =
+    gap
+    |> option.map(display.size_gap_token)
+    |> option.unwrap(lustre.Empty)
+
+  theme
+  |> theme.prepend_base([
+    display.flex_token(),
+    lustre.Class("flex-wrap items-center"),
+    gap_token,
+  ])
+  |> lustre.div(attrs, children)
 }

@@ -1,90 +1,58 @@
-//// GBR: UI Header elemento visual.
+//// GBR: UI Header elemento visual headless (`<header>`).
 
 import gleam/option.{Some}
-import gleam/result
 
-import lustre/attribute
+import lustre/attribute.{type Attribute}
+import lustre/element.{type Element}
 
-import gbr/ui/lustre
+import gbr/ui/lustre.{type UILustre}
 import gbr/ui/lustre/token/display
-import gbr/ui/theme
-import gbr/ui/theme/grouped
-import gbr/ui/theme/layout
-
-type ThemeId {
-  IdHeader
-  IdWrapper
-}
+import gbr/ui/theme.{type Recipe, type UITheme}
 
 pub opaque type Model {
-  Model(theme: grouped.Grouped(ThemeId, theme.UITheme(lustre.UILustre)))
+  Model(theme: UITheme(UILustre), wrapper_theme: UITheme(UILustre))
 }
 
-pub opaque type Render(msg) {
-  Render(model: Model, wrapper: List(attribute.Attribute(msg)))
+pub fn new() -> Model {
+  let header_theme =
+    theme.new()
+    |> theme.with_stacking(Some(theme.StackSticky))
+    |> theme.with_stacking_to_tokens(fn(st) { [display.stacking_token(st)] })
+    |> theme.with_base_to_tokens(fn() { [lustre.Class("sticky top-0 w-full")] })
+
+  let wrapper_theme =
+    theme.new()
+    |> theme.with_base_to_tokens(fn() {
+      [lustre.Class("flex w-full items-center justify-between")]
+    })
+
+  Model(theme: header_theme, wrapper_theme:)
 }
 
-pub fn new() {
-  let header = #(IdHeader, theme_header())
-  let wrapper = #(IdWrapper, theme_wrapper())
-  let theme =
-    grouped.from_list([
-      header,
-      wrapper,
-    ])
-
-  Model(theme:)
+pub fn with_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
+  Model(..model, theme: map(model.theme))
 }
 
-pub fn render(model) {
-  Render(model:, wrapper: [])
+pub fn with_recipe(model: Model, recipe: Recipe(UILustre)) -> Model {
+  Model(..model, theme: theme.with_recipe(model.theme, recipe))
 }
 
-pub fn render_wrapper(render, wrapper) {
-  Render(..render, wrapper:)
+pub fn with_wrapper_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
+  Model(..model, wrapper_theme: map(model.wrapper_theme))
 }
 
-/// Transforma o tema do elemento `<header>`.
-pub fn with_theme(model: Model, map) -> Model {
-  Model(theme: grouped.map(model.theme, IdHeader, map))
-}
-
-/// Transforma o tema do wrapper interno do cabecalho.
-pub fn with_theme_wrapper(model: Model, map) -> Model {
-  Model(theme: grouped.map(model.theme, IdWrapper, map))
-}
-
-pub fn view(render, inner, a, e) {
-  let Render(model:, wrapper: wrapper_attributes) = render
-  let Model(theme:) = model
-
-  let header = theme |> grouped.get(IdHeader) |> result.unwrap(theme.new())
-  let wrapper = theme |> grouped.get(IdWrapper) |> result.unwrap(theme.new())
-
-  let inner_div = lustre.div(wrapper, wrapper_attributes, inner)
-  lustre.header(header, a, [inner_div, ..e])
-}
-
-// --- Internal
-
-const header_token = lustre.Class("sticky top-0 w-full")
-
-const wrapper_token = lustre.Class("grow xl:flex-row")
-
-fn theme_header() {
-  let to_stack = fn(stack) { [display.stacking_token(stack)] }
-  theme.new()
-  |> theme.with_stacking(theme.StackSticky |> Some)
-  |> theme.with_base_to_tokens(fn() { [header_token, display.flex_token()] })
-  |> theme.with_stacking_to_tokens(to_stack)
-}
-
-fn theme_wrapper() {
-  let layout = layout.flow_items(theme.Center, theme.SpaceBetween) |> Some
-
-  theme.new()
-  |> theme.with_layout(layout)
-  |> theme.with_base_to_tokens(fn() {
-    [display.flex_col_token(), wrapper_token]
-  })
+pub fn view(
+  model: Model,
+  attrs: List(Attribute(msg)),
+  children: List(Element(msg)),
+) -> Element(msg) {
+  let Model(theme:, wrapper_theme:) = model
+  let inner = lustre.div(wrapper_theme, [], children)
+  lustre.header(theme, attrs, [inner])
 }

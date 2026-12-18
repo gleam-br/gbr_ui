@@ -2,6 +2,7 @@
 
 import gbr/ui/lustre
 import gbr/ui/theme
+import gbr/ui/theme/layout as layout_mod
 
 pub opaque type Ratio {
   Ratio(String)
@@ -87,56 +88,14 @@ pub fn rotate_token(is_rotate) {
   lustre.Classes([#("rotate-180", is_rotate)])
 }
 
-pub fn layout_rotate(layout: theme.UILayout) {
-  case layout {
-    theme.LayoutFlow(flow) ->
-      case flow {
-        theme.Main(justify:) -> theme.Main(alignment_rotate(justify))
-        theme.CrossItems(align:) -> theme.CrossItems(alignment_rotate(align))
-        theme.CrossContent(align:) ->
-          theme.CrossContent(alignment_rotate(align))
-        theme.Flow(main:, cross_content:, cross_items:) ->
-          theme.Flow(
-            main: alignment_rotate(main),
-            cross_content: alignment_rotate(cross_content),
-            cross_items: alignment_rotate(cross_items),
-          )
-        theme.FlowItems(main:, cross_items:) ->
-          theme.FlowItems(
-            main: alignment_rotate(main),
-            cross_items: alignment_rotate(cross_items),
-          )
-        theme.FlowContent(main:, cross_content:) ->
-          theme.FlowContent(
-            main: alignment_rotate(main),
-            cross_content: alignment_rotate(cross_content),
-          )
-      }
-      |> theme.LayoutFlow
-    theme.LayoutAbsolute(absolute) ->
-      case absolute {
-        theme.Axis(horizontal:, vertical:) ->
-          theme.Axis(
-            horizontal: alignment_rotate(horizontal),
-            vertical: alignment_rotate(vertical),
-          )
-        theme.AxisX(x) -> theme.AxisX(x)
-        theme.AxisY(y) -> theme.AxisY(y)
-      }
-      |> theme.LayoutAbsolute
-  }
+/// Rotaciona layout delegando para a fonte unica `gbr/ui/theme/layout`.
+pub fn layout_rotate(layout: theme.UILayout) -> theme.UILayout {
+  layout_mod.rotate(layout)
 }
 
-pub fn alignment_rotate(align: theme.UIAlignment) {
-  case align {
-    theme.Start -> theme.End
-    theme.End -> theme.Start
-    theme.Center -> theme.Center
-    theme.SpaceBetween -> theme.SpaceAround
-    theme.SpaceAround -> theme.SpaceBetween
-    theme.SpaceEvenly -> theme.Stretch
-    theme.Stretch -> theme.SpaceEvenly
-  }
+/// Rotaciona alinhamento delegando para a fonte unica `gbr/ui/theme/layout`.
+pub fn alignment_rotate(align: theme.UIAlignment) -> theme.UIAlignment {
+  layout_mod.alignment_rotate(align)
 }
 
 pub fn layout_flow(flow) {

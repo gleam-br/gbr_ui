@@ -1,80 +1,43 @@
-//// GBR: UI Alert elemento visual.
+//// GBR: UI Alert elemento visual headless (`role="status"`).
 
 import gleam/bool
-import gleam/option.{type Option, None, Some}
-import lustre/attribute
 
-import lustre/element
+import lustre/attribute.{type Attribute}
+import lustre/element.{type Element}
 
-import gbr/ui/lustre
-import gbr/ui/lustre/button
-import gbr/ui/lustre/title
-import gbr/ui/theme
+import gbr/ui/lustre.{type UILustre}
+import gbr/ui/theme.{type Recipe, type UITheme}
 
 pub opaque type Model {
-  Model(
-    open: Bool,
-    link: Option(button.Model),
-    theme: theme.UITheme(lustre.UILustre),
-  )
+  Model(open: Bool, theme: UITheme(UILustre))
 }
 
-pub fn new() {
-  Model(theme: theme.new(), open: False, link: None)
+pub fn new() -> Model {
+  Model(open: True, theme: theme.new())
 }
 
-pub fn with_open(model, open) {
+pub fn with_open(model: Model, open: Bool) -> Model {
   Model(..model, open:)
 }
 
-pub fn with_link(model, href, alt) {
-  let link = button.link(href, alt) |> Some
-
-  Model(..model, link:)
-}
-
-pub fn without_link(model) {
-  Model(..model, link: None)
-}
-
-pub fn with_theme(model, map) {
+pub fn with_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
   Model(..model, theme: map(model.theme))
 }
 
-pub type Render(msg) {
-  Render(
-    model: Model,
-    title: title.Render(msg),
-    title_render: #(List(attribute.Attribute(msg)), List(element.Element(msg))),
-    link_render: #(List(attribute.Attribute(msg)), List(element.Element(msg))),
-  )
+pub fn with_recipe(model: Model, recipe: Recipe(UILustre)) -> Model {
+  Model(..model, theme: theme.with_recipe(model.theme, recipe))
 }
 
-pub fn render_title(render, title, a, e) {
-  Render(..render, title:, title_render: #(a, e))
-}
-
-pub fn render_link(render, a, e) {
-  Render(..render, link_render: #(a, e))
-}
-
-pub fn render_link_text(render, text, a) {
-  Render(..render, link_render: #(a, [lustre.text(text)]))
-}
-
-pub fn view(render, a, e) {
-  let Render(model:, title:, title_render:, link_render:) = render
-  let Model(open:, link:, theme:) = model
-
+pub fn view(
+  model: Model,
+  attrs: List(Attribute(msg)),
+  children: List(Element(msg)),
+) -> Element(msg) {
+  let Model(open:, theme:) = model
   use <- bool.guard(!open, element.none())
 
-  let #(title_attributes, title_elements) = title_render
-  let title = title.view(title, title_attributes, title_elements)
-  let #(link_attributes, link_elements) = link_render
-  let link =
-    link
-    |> option.map(button.view(_, link_attributes, link_elements))
-    |> option.unwrap(element.none())
-
-  lustre.div(theme, a, [title, link, ..e])
+  lustre.div(theme, [attribute.attribute("role", "status"), ..attrs], children)
 }

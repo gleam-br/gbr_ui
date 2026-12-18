@@ -1,24 +1,43 @@
-//// GBR: UI Container layout.
+//// GBR: UI Container Layout — Limitador centralizado de largura.
 
-import gbr/ui/lustre
-import gbr/ui/lustre/box
+import lustre/attribute.{type Attribute}
+import lustre/element.{type Element}
 
+import gbr/ui/lustre.{type UILustre}
+import gbr/ui/theme.{type Recipe, type UITheme}
+
+/// Modelo de container responsivo headless.
 pub opaque type Model {
-  Model(box: box.Model)
+  Model(theme: UITheme(UILustre))
 }
 
-pub fn new(box) {
-  Model(box:)
+/// Cria novo container headless.
+pub fn new() -> Model {
+  Model(theme: theme.new())
 }
 
-pub fn view(model, a, e) {
-  let Model(box:) = model
-
-  box |> with_theme |> box.view(a, e)
+/// Transforma o tema do container de forma composicional.
+pub fn with_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
+  Model(theme: map(model.theme))
 }
 
-fn with_theme(box) {
-  use <- box.with_theme(box)
+/// Aplica uma receita reutilizavel preservando o `Style`.
+pub fn with_recipe(model: Model, recipe: Recipe(UILustre)) -> Model {
+  Model(theme: theme.with_recipe(model.theme, recipe))
+}
 
-  [lustre.Class("@container")]
+/// Renderiza o container centralizado preservando tokens do usuario.
+pub fn view(
+  model: Model,
+  attrs: List(Attribute(msg)),
+  children: List(Element(msg)),
+) -> Element(msg) {
+  let Model(theme:) = model
+
+  theme
+  |> theme.prepend_base([lustre.Class("mx-auto w-full")])
+  |> lustre.div(attrs, children)
 }

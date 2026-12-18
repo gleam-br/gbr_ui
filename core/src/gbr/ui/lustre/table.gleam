@@ -166,14 +166,16 @@ pub fn view(render, a, e) {
   lustre.table(table, a, [head, body, foot, ..e])
 }
 
-/// Retorna `html.th` para o cabeçalho.
-/// Uso: `view_column(_, column_render, theme, [], []) |> render(model, _, item_render)`
+/// Retorna `html.th` para o cabecalho.
+/// Uso: `view_column(_, column_render, theme, [], [])`
+/// `|> render(model, _, item_render)`
 pub fn view_column(column, render, theme, a, e) {
   lustre.th(theme, a, [render(column), e])
 }
 
-/// Retorna `html.th` para o cabeçalho.
-/// Uso: `view_row(_, item_render, theme, [], []) |> render(model, column_render, _)`
+/// Retorna `html.td` para a celula da linha.
+/// Uso: `view_row(_, item_render, theme, [], [])`
+/// `|> render(model, column_render, _)`
 pub fn view_row(row, render, theme, a, e) {
   let #(id, item) = row
   lustre.td(theme, [attribute.id(id), ..a], [render(item), e])

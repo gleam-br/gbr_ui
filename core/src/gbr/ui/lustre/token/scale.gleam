@@ -14,8 +14,8 @@ import gbr/ui/lustre/token/rounded.{
 }
 
 import gbr/ui/lustre/token/border.{
-  size_border_end_end, size_to_border_all, size_to_border_bottom,
-  size_to_border_bottom_left, size_to_border_bottom_right, size_to_border_end,
+  size_to_border_all, size_to_border_bottom, size_to_border_bottom_left,
+  size_to_border_bottom_right, size_to_border_end, size_to_border_end_end,
   size_to_border_end_start, size_to_border_left, size_to_border_right,
   size_to_border_start, size_to_border_start_end, size_to_border_start_start,
   size_to_border_top, size_to_border_top_left, size_to_border_top_right,
@@ -72,43 +72,46 @@ pub fn shape_absolute_tokens(size: theme.UISize, absolute: theme.UIAbsolute) {
     theme.Axis(theme.End, theme.Center) | theme.AxisX(theme.End) -> [
       size_to_rounded_right(size),
     ]
+    theme.Axis(x, y) -> shape_corner_tokens(size, x, y)
+    _ -> [size_to_rounded_all(size)]
+  }
+}
 
-    // Combinações (X, Y) mapeadas para os cantos exatos
-    theme.Axis(theme.Start, theme.Start) -> [size_to_rounded_top_left(size)]
-    theme.Axis(theme.Start, theme.End) -> [size_to_rounded_bottom_left(size)]
-    theme.Axis(theme.SpaceBetween, theme.Start)
-    | theme.Axis(theme.Start, theme.SpaceBetween) -> [
+fn shape_corner_tokens(
+  size: theme.UISize,
+  x: theme.UIAlignment,
+  y: theme.UIAlignment,
+) {
+  case x, y {
+    theme.Start, theme.Start -> [size_to_rounded_top_left(size)]
+    theme.Start, theme.End -> [size_to_rounded_bottom_left(size)]
+    theme.SpaceBetween, theme.Start | theme.Start, theme.SpaceBetween -> [
       size_to_rounded_top_left(size),
       size_to_rounded_bottom_right(size),
     ]
-    theme.Axis(theme.Start, theme.SpaceAround) -> [
+    theme.Start, theme.SpaceAround -> [
       size_to_rounded_top(size),
       size_to_rounded_left(size),
     ]
-
-    theme.Axis(theme.End, theme.Start) -> [size_to_rounded_top_right(size)]
-    theme.Axis(theme.End, theme.End) -> [size_to_rounded_bottom_right(size)]
-    theme.Axis(theme.SpaceBetween, theme.End)
-    | theme.Axis(theme.End, theme.SpaceBetween) -> [
+    theme.End, theme.Start -> [size_to_rounded_top_right(size)]
+    theme.End, theme.End -> [size_to_rounded_bottom_right(size)]
+    theme.SpaceBetween, theme.End | theme.End, theme.SpaceBetween -> [
       size_to_rounded_bottom_left(size),
       size_to_rounded_top_right(size),
     ]
-    theme.Axis(theme.End, theme.SpaceAround) -> [
+    theme.End, theme.SpaceAround -> [
       size_to_rounded_top(size),
       size_to_rounded_right(size),
     ]
-
-    theme.Axis(theme.SpaceAround, theme.Start) -> [
+    theme.SpaceAround, theme.Start -> [
       size_to_rounded_bottom(size),
       size_to_rounded_right(size),
     ]
-    theme.Axis(theme.SpaceAround, theme.End) -> [
+    theme.SpaceAround, theme.End -> [
       size_to_rounded_bottom(size),
       size_to_rounded_left(size),
     ]
-
-    // fallback p/ combinações usando evenly e stretch
-    _ -> [size_to_rounded_all(size)]
+    _, _ -> [size_to_rounded_all(size)]
   }
 }
 
@@ -209,7 +212,7 @@ pub fn elevation_alignment_token(
     theme.End -> size_to_border_end(size)
     theme.SpaceBetween -> size_to_border_start_start(size)
     theme.SpaceAround -> size_to_border_start_end(size)
-    theme.SpaceEvenly -> size_border_end_end(size)
+    theme.SpaceEvenly -> size_to_border_end_end(size)
     theme.Stretch -> size_to_border_end_start(size)
     theme.Center -> size_to_border_all(size)
   }
@@ -232,39 +235,46 @@ pub fn elevation_absolute_tokens(
     theme.Axis(theme.End, theme.Center) | theme.AxisX(theme.End) -> [
       size_to_border_right(size),
     ]
-    // Combinações (X, Y) mapeadas para os cantos exatos
-    theme.Axis(theme.Start, theme.Start) -> [size_to_border_top_left(size)]
-    theme.Axis(theme.Start, theme.End) -> [size_to_border_bottom_left(size)]
-    theme.Axis(theme.SpaceBetween, theme.Start)
-    | theme.Axis(theme.Start, theme.SpaceBetween) -> [
+    theme.Axis(x, y) -> elevation_corner_tokens(size, x, y)
+    _ -> [size_to_border_all(size)]
+  }
+}
+
+fn elevation_corner_tokens(
+  size: theme.UISize,
+  x: theme.UIAlignment,
+  y: theme.UIAlignment,
+) {
+  case x, y {
+    theme.Start, theme.Start -> [size_to_border_top_left(size)]
+    theme.Start, theme.End -> [size_to_border_bottom_left(size)]
+    theme.SpaceBetween, theme.Start | theme.Start, theme.SpaceBetween -> [
       size_to_border_top_left(size),
       size_to_border_bottom_right(size),
     ]
-    theme.Axis(theme.Start, theme.SpaceAround) -> [
+    theme.Start, theme.SpaceAround -> [
       size_to_border_top(size),
       size_to_border_left(size),
     ]
-    theme.Axis(theme.End, theme.Start) -> [size_to_border_top_right(size)]
-    theme.Axis(theme.End, theme.End) -> [size_to_border_bottom_right(size)]
-    theme.Axis(theme.SpaceBetween, theme.End)
-    | theme.Axis(theme.End, theme.SpaceBetween) -> [
+    theme.End, theme.Start -> [size_to_border_top_right(size)]
+    theme.End, theme.End -> [size_to_border_bottom_right(size)]
+    theme.SpaceBetween, theme.End | theme.End, theme.SpaceBetween -> [
       size_to_border_bottom_left(size),
       size_to_border_top_right(size),
     ]
-    theme.Axis(theme.End, theme.SpaceAround) -> [
+    theme.End, theme.SpaceAround -> [
       size_to_border_top(size),
       size_to_border_right(size),
     ]
-    theme.Axis(theme.SpaceAround, theme.Start) -> [
+    theme.SpaceAround, theme.Start -> [
       size_to_border_bottom(size),
       size_to_border_right(size),
     ]
-    theme.Axis(theme.SpaceAround, theme.End) -> [
+    theme.SpaceAround, theme.End -> [
       size_to_border_bottom(size),
       size_to_border_left(size),
     ]
-    // fallback p/ combinações usando evenly e stretch
-    _ -> [size_to_border_all(size)]
+    _, _ -> [size_to_border_all(size)]
   }
 }
 

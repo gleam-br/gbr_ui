@@ -1,22 +1,40 @@
-//// GBR: UI Shell layout.
+//// GBR: UI Shell Layout — Container de tela cheia (`h-dvh`) headless.
 
-import gbr/ui/lustre
-import gbr/ui/lustre/token/display
-import gbr/ui/theme
+import lustre/attribute.{type Attribute}
+import lustre/element.{type Element}
 
-pub fn application(header, sidebar, a, e) {
-  screen(a, [header, sidebar, ..e])
+import gbr/ui/lustre.{type UILustre}
+import gbr/ui/theme.{type Recipe, type UITheme}
+
+pub opaque type Model {
+  Model(theme: UITheme(UILustre))
 }
 
-pub fn screen(a, e) {
-  with_screen() |> lustre.div(a, e)
+pub fn new() -> Model {
+  Model(theme: theme.new())
 }
 
-// --- Internal
+pub fn with_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
+  Model(theme: map(model.theme))
+}
 
-fn with_screen() {
-  theme.new()
-  |> theme.with_base_to_tokens(fn() {
-    [display.flex_token(), lustre.Class("flex-col h-screen overflow-hidden")]
-  })
+pub fn with_recipe(model: Model, recipe: Recipe(UILustre)) -> Model {
+  Model(theme: theme.with_recipe(model.theme, recipe))
+}
+
+pub fn view(
+  model: Model,
+  attrs: List(Attribute(msg)),
+  children: List(Element(msg)),
+) -> Element(msg) {
+  let Model(theme:) = model
+
+  theme
+  |> theme.prepend_base([
+    lustre.Class("flex flex-col h-dvh w-full overflow-hidden"),
+  ])
+  |> lustre.div(attrs, children)
 }

@@ -163,6 +163,14 @@ pub fn with_theme(model, transform) {
   Model(..model, theme: model.theme |> transform)
 }
 
+/// Aplica uma receita reutilizavel preservando o `Style`.
+pub fn with_recipe(
+  model: Model,
+  recipe: theme.Recipe(lustre.UILustre),
+) -> Model {
+  Model(..model, theme: theme.with_recipe(model.theme, recipe))
+}
+
 /// Retorna o input id.
 pub fn id(input) {
   let Model(id:, ..) = input

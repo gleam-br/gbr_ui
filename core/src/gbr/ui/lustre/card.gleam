@@ -1,43 +1,63 @@
-//// GBR: UI Card layout.
+//// GBR: UI Card Layout — Superficie estrutural headless (Layout != Styling).
 
 import gleam/option.{type Option, None, Some}
 
-import gbr/ui/lustre
-import gbr/ui/lustre/box
+import lustre/attribute.{type Attribute}
+import lustre/element.{type Element}
+
+import gbr/ui/lustre.{type UILustre}
 import gbr/ui/lustre/token/display
-import gbr/ui/theme
+import gbr/ui/theme.{type Recipe, type UITheme}
 
+/// Modelo de cartao headless (nao sobrescreve tokens do chamador).
 pub opaque type Model {
-  Model(box: box.Model, padding: Option(theme.UISize))
+  Model(padding: Option(theme.UISize), theme: UITheme(UILustre))
 }
 
-pub fn new(box) {
-  Model(box:, padding: None)
+/// Cria um cartao headless limpo.
+pub fn new() -> Model {
+  Model(padding: None, theme: theme.new())
 }
 
-pub fn with_padding(model, padding) {
-  Model(..model, padding: padding |> Some)
+/// Define padding semantico interno opcional.
+pub fn with_padding(model: Model, padding: theme.UISize) -> Model {
+  Model(..model, padding: Some(padding))
 }
 
-pub fn without_padding(model) {
+/// Remove padding interno.
+pub fn without_padding(model: Model) -> Model {
   Model(..model, padding: None)
 }
 
-pub fn view(model, a, e) {
-  let Model(box:, padding:) = model
-
-  with_theme(box, padding) |> box.view(a, e)
+/// Transforma o tema do cartao de forma composicional.
+pub fn with_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
+  Model(..model, theme: map(model.theme))
 }
 
-// --- Internal
+/// Aplica uma receita reutilizavel preservando o `Style`.
+pub fn with_recipe(model: Model, recipe: Recipe(UILustre)) -> Model {
+  Model(..model, theme: theme.with_recipe(model.theme, recipe))
+}
 
-fn with_theme(box, padding) {
-  let padding =
+/// Renderiza o cartao como `<section>` preservando tokens do usuario.
+pub fn view(
+  model: Model,
+  attrs: List(Attribute(msg)),
+  children: List(Element(msg)),
+) -> Element(msg) {
+  let Model(padding:, theme:) = model
+  let pad_token =
     padding
     |> option.map(display.size_padding_token)
     |> option.unwrap(lustre.Empty)
 
-  use <- box.with_theme(box)
-
-  [lustre.Class("relative flex flex-col overflow-clip"), padding]
+  theme
+  |> theme.prepend_base([
+    lustre.Class("relative flex flex-col overflow-clip"),
+    pad_token,
+  ])
+  |> lustre.section(attrs, children)
 }

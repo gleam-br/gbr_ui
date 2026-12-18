@@ -1,16 +1,24 @@
-//// GBR: UI Theme Module — Vocabulário Visual e Design Token Algébrico.
+//// GBR: UI Theme Module — Vocabulario Visual e Design Token Algebrico.
+////
+//// Separa explicitamente:
+//// - `Style`: intencao semantica pura (dados comparaveis, sem closures).
+//// - `Recipe(token)`: mapa CVA estatico e reutilizavel entre renders.
+//// - `UITheme(token)`: composicao de `Style` + `Recipe(token)` avaliada
+////   deterministicamente pelo `engine`.
 
+import gleam/list
 import gleam/option.{type Option, None, Some}
 
 import gbr/ui/theme/internal/engine
 
-/// Dados para construir um tema a partir dos design tokens algébricos.
-pub opaque type UITheme(tokens) {
-  UITheme(painter: UIPainter, builder: UIBuilder(tokens))
+/// Tema composto por intencao semantica (`Style`) e receita (`Recipe`).
+pub opaque type UITheme(token) {
+  UITheme(style: Style, recipe: Recipe(token))
 }
 
-type UIPainter {
-  UIPainter(
+/// Intencao semantica pura (comparavel, testavel, zero closures).
+pub type Style {
+  Style(
     variant: UIVariant,
     appearance: UIAppearance,
     state: UIState,
@@ -22,19 +30,20 @@ type UIPainter {
   )
 }
 
-type UIBuilder(token) {
-  UIBuilder(
-    base_to_tokens: fn() -> List(token),
-    size_to_tokens: fn(UISize) -> List(token),
-    shape_to_tokens: fn(UIShape) -> List(token),
-    stacking_to_tokens: fn(UIStacking) -> List(token),
-    elevation_to_tokens: fn(UIElevation) -> List(token),
-    layout_to_tokens: fn(UILayout) -> List(token),
-    design_to_tokens: fn(UIVariant, UIAppearance, UIState) -> List(token),
+/// Receita CVA estatica que traduz dimensoes do vocabulario em tokens.
+pub opaque type Recipe(token) {
+  Recipe(
+    base: fn() -> List(token),
+    size: fn(UISize) -> List(token),
+    shape: fn(UIShape) -> List(token),
+    stacking: fn(UIStacking) -> List(token),
+    elevation: fn(UIElevation) -> List(token),
+    layout: fn(UILayout) -> List(token),
+    design: fn(UIVariant, UIAppearance, UIState) -> List(token),
   )
 }
 
-/// Variante semântica de um elemento.
+/// Variante semantica de um elemento.
 pub type UIVariant {
   VariantDefault
   VariantPrimary
@@ -46,7 +55,7 @@ pub type UIVariant {
   VariantInfo
 }
 
-/// Aparência de um elemento.
+/// Aparencia (material/tinta) de um elemento.
 pub type UIAppearance {
   AppearanceDefault
   AppearanceFilled
@@ -55,7 +64,7 @@ pub type UIAppearance {
   AppearanceOutline
 }
 
-/// Estado de um elemento.
+/// Estado temporal/interativo de um elemento.
 pub type UIState {
   StateIdle
   StateLoading
@@ -63,7 +72,7 @@ pub type UIState {
   StatePressed
 }
 
-/// Formato da superfície de um elemento.
+/// Formato da superficie de um elemento.
 pub type UIShape {
   Shape(UISizeLayout)
   ShapeRounded
@@ -72,7 +81,7 @@ pub type UIShape {
   ShapeSharp
 }
 
-/// Escala do tamanho de um elemento.
+/// Escala de tamanho de um elemento.
 pub type UISize {
   SizeXxl
   SizeXl
@@ -83,7 +92,7 @@ pub type UISize {
   SizeXxs
 }
 
-/// Controlar o empilhamento dos elementos no eixo Z.
+/// Controle de empilhamento no eixo Z.
 pub type UIStacking {
   StackBase
   StackFloat
@@ -96,7 +105,7 @@ pub type UIStacking {
   StackAuto
 }
 
-/// Sensação de elevação (sombra) de um elemento.
+/// Elevacao fisica (sombra/profundidade) de um elemento.
 pub type UIElevation {
   ElevationFlat(Option(UISizeLayout))
   ElevationInner(Option(UISizeLayout))
@@ -106,20 +115,20 @@ pub type UIElevation {
   ElevationHigh(Option(UISizeLayout))
 }
 
-/// Estratégia de posicionamento no layout.
+/// Estrategia de posicionamento no layout.
 pub type UILayout {
   LayoutFlow(UIFlow)
   LayoutAbsolute(UIAbsolute)
 }
 
-/// Direção absoluta de um elemento.
+/// Direcao absoluta de um elemento.
 pub type UIAbsolute {
   Axis(horizontal: UIAlignment, vertical: UIAlignment)
   AxisX(UIAlignment)
   AxisY(UIAlignment)
 }
 
-/// União de justify-content (main) e align-content/items (cross).
+/// Uniao de justify-content (main) e align-content/items (cross).
 pub type UIFlow {
   Main(justify: UIAlignment)
   CrossItems(align: UIAlignment)
@@ -129,7 +138,7 @@ pub type UIFlow {
   FlowContent(main: UIAlignment, cross_content: UIAlignment)
 }
 
-/// Opções de alinhamento em um eixo genérico.
+/// Opcoes de alinhamento em um eixo generico.
 pub type UIAlignment {
   Start
   End
@@ -140,273 +149,15 @@ pub type UIAlignment {
   Stretch
 }
 
-/// Tipo auxiliar para juntar tamanho e localização de um elemento visual.
-///
+/// Tupla auxiliar para tamanho e posicionamento.
 pub type UISizeLayout =
   #(UISize, UILayout)
 
-// -- Api ---------------------------------------------------------------------
+// --- Construtores -----------------------------------------------------------
 
-/// Aplica o tema a um construtor de elemento visual genérico.
-/// - apply: Aplica o UITheme e converte para tokens genéricos.
-/// - in: Na função que constroi o elemento a partir dos tokens genéricos.
-pub fn view(
-  apply theme: UITheme(token),
-  in to_element: fn(List(token)) -> a,
-) -> a {
-  theme |> paint |> to_element
-}
-
-/// Converte o tema em tokens de design, utilizando o construtor de tokens.
-pub fn paint(theme: UITheme(token)) -> List(token) {
-  let UITheme(painter:, builder:) = theme
-  let UIPainter(
-    variant:,
-    appearance:,
-    state:,
-    size:,
-    shape:,
-    stacking:,
-    elevation:,
-    layout:,
-  ) = painter
-  let UIBuilder(
-    base_to_tokens:,
-    size_to_tokens:,
-    shape_to_tokens:,
-    stacking_to_tokens:,
-    elevation_to_tokens:,
-    layout_to_tokens:,
-    design_to_tokens:,
-  ) = builder
-
-  engine.new(base_to_tokens())
-  |> engine.with_design(design_to_tokens(variant, appearance, state))
-  |> engine.with_size(resolve_option(size, size_to_tokens))
-  |> engine.with_shape(resolve_option(shape, shape_to_tokens))
-  |> engine.with_stacking(resolve_option(stacking, stacking_to_tokens))
-  |> engine.with_elevation(resolve_option(elevation, elevation_to_tokens))
-  |> engine.with_positioning(resolve_option(layout, layout_to_tokens))
-  |> engine.resolve()
-}
-
-/// Cria novo tema e motor de elementos visuais estilizados.
-pub fn new() -> UITheme(tokens) {
-  UITheme(painter: painter(), builder: builder())
-}
-
-pub fn with_variant(
-  theme: UITheme(tokens),
-  variant variant: UIVariant,
-) -> UITheme(tokens) {
-  UITheme(..theme, painter: UIPainter(..theme.painter, variant:))
-}
-
-pub fn with_appearance(
-  theme: UITheme(tokens),
-  appearance appearance: UIAppearance,
-) -> UITheme(tokens) {
-  UITheme(..theme, painter: UIPainter(..theme.painter, appearance:))
-}
-
-pub fn with_state(
-  theme: UITheme(tokens),
-  state state: UIState,
-) -> UITheme(tokens) {
-  UITheme(..theme, painter: UIPainter(..theme.painter, state:))
-}
-
-pub fn with_design(
-  theme: UITheme(tokens),
-  variant variant: UIVariant,
-  appearance appearance: UIAppearance,
-  state state: UIState,
-) -> UITheme(tokens) {
-  UITheme(
-    ..theme,
-    painter: UIPainter(..theme.painter, variant:, appearance:, state:),
-  )
-}
-
-pub fn with_size(
-  theme: UITheme(tokens),
-  size size: Option(UISize),
-) -> UITheme(tokens) {
-  UITheme(..theme, painter: UIPainter(..theme.painter, size:))
-}
-
-pub fn with_shape(
-  theme: UITheme(tokens),
-  shape shape: Option(UIShape),
-) -> UITheme(tokens) {
-  UITheme(..theme, painter: UIPainter(..theme.painter, shape:))
-}
-
-pub fn with_elevation(
-  theme: UITheme(tokens),
-  elevation: Option(UIElevation),
-) -> UITheme(tokens) {
-  UITheme(..theme, painter: UIPainter(..theme.painter, elevation:))
-}
-
-pub fn with_stacking(
-  theme: UITheme(tokens),
-  stacking stacking: Option(UIStacking),
-) -> UITheme(tokens) {
-  UITheme(..theme, painter: UIPainter(..theme.painter, stacking:))
-}
-
-pub fn with_layout(
-  theme: UITheme(tokens),
-  layout layout: Option(UILayout),
-) -> UITheme(tokens) {
-  UITheme(..theme, painter: UIPainter(..theme.painter, layout:))
-}
-
-pub fn without_design(theme) {
-  with_design(theme, VariantDefault, AppearanceDefault, StateIdle)
-}
-
-pub fn without_stacking(theme: UITheme(tokens)) -> UITheme(tokens) {
-  UITheme(..theme, painter: UIPainter(..theme.painter, stacking: None))
-}
-
-pub fn without_elevation(theme: UITheme(tokens)) -> UITheme(tokens) {
-  UITheme(..theme, painter: UIPainter(..theme.painter, elevation: None))
-}
-
-pub fn without_size(theme: UITheme(tokens)) -> UITheme(tokens) {
-  UITheme(..theme, painter: UIPainter(..theme.painter, size: None))
-}
-
-pub fn without_shape(theme: UITheme(tokens)) -> UITheme(tokens) {
-  UITheme(..theme, painter: UIPainter(..theme.painter, shape: None))
-}
-
-pub fn with_size_default(
-  theme: UITheme(token),
-  size: UISize,
-) -> UITheme(token) {
-  let size = option.unwrap(theme.painter.size, size)
-
-  UITheme(..theme, painter: UIPainter(..theme.painter, size: Some(size)))
-}
-
-pub fn with_stacking_default(
-  theme: UITheme(token),
-  stacking: UIStacking,
-) -> UITheme(token) {
-  let stacking = option.unwrap(theme.painter.stacking, stacking)
-
-  UITheme(
-    ..theme,
-    painter: UIPainter(..theme.painter, stacking: Some(stacking)),
-  )
-}
-
-pub fn with_elevation_default(
-  theme: UITheme(token),
-  elevation: UIElevation,
-) -> UITheme(token) {
-  let elevation = option.unwrap(theme.painter.elevation, elevation)
-
-  UITheme(
-    ..theme,
-    painter: UIPainter(..theme.painter, elevation: Some(elevation)),
-  )
-}
-
-pub fn with_shape_default(
-  theme: UITheme(token),
-  shape: UIShape,
-) -> UITheme(token) {
-  let shape = option.unwrap(theme.painter.shape, shape)
-
-  UITheme(..theme, painter: UIPainter(..theme.painter, shape: Some(shape)))
-}
-
-pub fn with_base_to_tokens(
-  theme: UITheme(token),
-  base_to_tokens,
-) -> UITheme(token) {
-  UITheme(..theme, builder: UIBuilder(..theme.builder, base_to_tokens:))
-}
-
-pub fn use_base_to_tokens(theme, map) {
-  with_base_to_tokens(theme, map(theme.builder.base_to_tokens))
-}
-
-pub fn with_design_to_tokens(
-  theme: UITheme(token),
-  design_to_tokens,
-) -> UITheme(token) {
-  UITheme(..theme, builder: UIBuilder(..theme.builder, design_to_tokens:))
-}
-
-pub fn use_design_to_tokens(theme, map) {
-  with_design_to_tokens(theme, map(theme.builder.design_to_tokens))
-}
-
-pub fn with_stacking_to_tokens(
-  theme: UITheme(token),
-  stacking_to_tokens,
-) -> UITheme(token) {
-  UITheme(..theme, builder: UIBuilder(..theme.builder, stacking_to_tokens:))
-}
-
-pub fn use_stackint_to_tokens(theme, map) {
-  with_stacking_to_tokens(theme, map(theme.builder.stacking_to_tokens))
-}
-
-pub fn with_elevation_to_tokens(
-  theme: UITheme(token),
-  elevation_to_tokens,
-) -> UITheme(token) {
-  UITheme(..theme, builder: UIBuilder(..theme.builder, elevation_to_tokens:))
-}
-
-pub fn use_elevation_to_tokens(theme, map) {
-  with_elevation_to_tokens(theme, map(theme.builder.elevation_to_tokens))
-}
-
-pub fn with_size_to_tokens(
-  theme: UITheme(token),
-  size_to_tokens,
-) -> UITheme(token) {
-  UITheme(..theme, builder: UIBuilder(..theme.builder, size_to_tokens:))
-}
-
-pub fn use_size_to_tokens(theme, map) {
-  with_size_to_tokens(theme, map(theme.builder.size_to_tokens))
-}
-
-pub fn with_shape_to_tokens(
-  theme: UITheme(token),
-  shape_to_tokens,
-) -> UITheme(token) {
-  UITheme(..theme, builder: UIBuilder(..theme.builder, shape_to_tokens:))
-}
-
-pub fn use_shape_to_tokens(theme, map) {
-  with_shape_to_tokens(theme, map(theme.builder.shape_to_tokens))
-}
-
-pub fn with_layout_to_tokens(
-  theme: UITheme(token),
-  layout_to_tokens,
-) -> UITheme(token) {
-  UITheme(..theme, builder: UIBuilder(..theme.builder, layout_to_tokens:))
-}
-
-pub fn use_layout_to_tokens(theme, map) {
-  with_layout_to_tokens(theme, map(theme.builder.layout_to_tokens))
-}
-
-// --- Internal ---------------------------------------------------------------
-
-/// Cria um novo painter com valores padrão.
-fn painter() -> UIPainter {
-  UIPainter(
+/// Estilo semantico padrao (neutro e sem dimensoes opcionais).
+pub fn style_default() -> Style {
+  Style(
     variant: VariantDefault,
     appearance: AppearanceDefault,
     state: StateIdle,
@@ -418,18 +169,339 @@ fn painter() -> UIPainter {
   )
 }
 
-// Cria um builder baseado em uma lista do tipo genérico `token`.
-fn builder() -> UIBuilder(token) {
-  UIBuilder(
-    base_to_tokens: fn() { [] },
-    design_to_tokens: fn(_variant, _appearance, _state) { [] },
-    stacking_to_tokens: fn(_stacking) { [] },
-    elevation_to_tokens: fn(_elevation) { [] },
-    size_to_tokens: fn(_size) { [] },
-    shape_to_tokens: fn(_shape) { [] },
-    layout_to_tokens: fn(_direction) { [] },
+/// Cria uma receita CVA vazia.
+pub fn recipe_new() -> Recipe(token) {
+  Recipe(
+    base: fn() { [] },
+    design: fn(_v, _a, _s) { [] },
+    stacking: fn(_st) { [] },
+    elevation: fn(_el) { [] },
+    size: fn(_sz) { [] },
+    shape: fn(_sh) { [] },
+    layout: fn(_ly) { [] },
   )
 }
+
+/// Cria um tema neutro com receita vazia.
+pub fn new() -> UITheme(token) {
+  UITheme(style: style_default(), recipe: recipe_new())
+}
+
+/// Cria um tema aplicando uma receita reutilizavel sobre o estilo padrao.
+pub fn from_recipe(recipe: Recipe(token)) -> UITheme(token) {
+  UITheme(style: style_default(), recipe:)
+}
+
+/// Cria um tema a partir de estilo e receita explicitos.
+pub fn from_style_recipe(
+  style: Style,
+  recipe: Recipe(token),
+) -> UITheme(token) {
+  UITheme(style:, recipe:)
+}
+
+// --- Leitura & Avaliacao ----------------------------------------------------
+
+/// Retorna o `Style` puro do tema.
+pub fn style(theme: UITheme(token)) -> Style {
+  let UITheme(style:, ..) = theme
+  style
+}
+
+/// Retorna a `Recipe` do tema.
+pub fn recipe(theme: UITheme(token)) -> Recipe(token) {
+  let UITheme(recipe:, ..) = theme
+  recipe
+}
+
+/// Aplica o tema a um construtor de elemento visual generico.
+pub fn view(
+  apply theme: UITheme(token),
+  in to_element: fn(List(token)) -> a,
+) -> a {
+  theme |> paint |> to_element
+}
+
+/// Avalia o tema em tokens ordenados segundo a precedencia do `engine`.
+pub fn paint(theme: UITheme(token)) -> List(token) {
+  let UITheme(style:, recipe:) = theme
+  let Style(
+    variant:,
+    appearance:,
+    state:,
+    size:,
+    shape:,
+    stacking:,
+    elevation:,
+    layout:,
+  ) = style
+  let Recipe(
+    base:,
+    size: size_fn,
+    shape: shape_fn,
+    stacking: stack_fn,
+    elevation: elev_fn,
+    layout: layout_fn,
+    design: design_fn,
+  ) = recipe
+
+  engine.new(base())
+  |> engine.with_design(design_fn(variant, appearance, state))
+  |> engine.with_size(resolve_option(size, size_fn))
+  |> engine.with_shape(resolve_option(shape, shape_fn))
+  |> engine.with_stacking(resolve_option(stacking, stack_fn))
+  |> engine.with_elevation(resolve_option(elevation, elev_fn))
+  |> engine.with_positioning(resolve_option(layout, layout_fn))
+  |> engine.resolve()
+}
+
+// --- Mutadores de Style -----------------------------------------------------
+
+pub fn with_style(theme: UITheme(token), style: Style) -> UITheme(token) {
+  UITheme(..theme, style:)
+}
+
+pub fn with_variant(
+  theme: UITheme(token),
+  variant variant: UIVariant,
+) -> UITheme(token) {
+  UITheme(..theme, style: Style(..theme.style, variant:))
+}
+
+pub fn with_appearance(
+  theme: UITheme(token),
+  appearance appearance: UIAppearance,
+) -> UITheme(token) {
+  UITheme(..theme, style: Style(..theme.style, appearance:))
+}
+
+pub fn with_state(
+  theme: UITheme(token),
+  state state: UIState,
+) -> UITheme(token) {
+  UITheme(..theme, style: Style(..theme.style, state:))
+}
+
+pub fn with_design(
+  theme: UITheme(token),
+  variant variant: UIVariant,
+  appearance appearance: UIAppearance,
+  state state: UIState,
+) -> UITheme(token) {
+  UITheme(..theme, style: Style(..theme.style, variant:, appearance:, state:))
+}
+
+pub fn with_size(
+  theme: UITheme(token),
+  size size: Option(UISize),
+) -> UITheme(token) {
+  UITheme(..theme, style: Style(..theme.style, size:))
+}
+
+pub fn with_shape(
+  theme: UITheme(token),
+  shape shape: Option(UIShape),
+) -> UITheme(token) {
+  UITheme(..theme, style: Style(..theme.style, shape:))
+}
+
+pub fn with_elevation(
+  theme: UITheme(token),
+  elevation: Option(UIElevation),
+) -> UITheme(token) {
+  UITheme(..theme, style: Style(..theme.style, elevation:))
+}
+
+pub fn with_stacking(
+  theme: UITheme(token),
+  stacking stacking: Option(UIStacking),
+) -> UITheme(token) {
+  UITheme(..theme, style: Style(..theme.style, stacking:))
+}
+
+pub fn with_layout(
+  theme: UITheme(token),
+  layout layout: Option(UILayout),
+) -> UITheme(token) {
+  UITheme(..theme, style: Style(..theme.style, layout:))
+}
+
+pub fn with_size_default(
+  theme: UITheme(token),
+  size: UISize,
+) -> UITheme(token) {
+  let resolved = option.unwrap(theme.style.size, size)
+  UITheme(..theme, style: Style(..theme.style, size: Some(resolved)))
+}
+
+pub fn with_shape_default(
+  theme: UITheme(token),
+  shape: UIShape,
+) -> UITheme(token) {
+  let resolved = option.unwrap(theme.style.shape, shape)
+  UITheme(..theme, style: Style(..theme.style, shape: Some(resolved)))
+}
+
+pub fn with_elevation_default(
+  theme: UITheme(token),
+  elevation: UIElevation,
+) -> UITheme(token) {
+  let resolved = option.unwrap(theme.style.elevation, elevation)
+  UITheme(..theme, style: Style(..theme.style, elevation: Some(resolved)))
+}
+
+pub fn with_stacking_default(
+  theme: UITheme(token),
+  stacking: UIStacking,
+) -> UITheme(token) {
+  let resolved = option.unwrap(theme.style.stacking, stacking)
+  UITheme(..theme, style: Style(..theme.style, stacking: Some(resolved)))
+}
+
+// --- Mutadores e Composicao de Recipe ---------------------------------------
+
+pub fn recipe_base(
+  recipe: Recipe(token),
+  base: fn() -> List(token),
+) -> Recipe(token) {
+  Recipe(..recipe, base:)
+}
+
+pub fn recipe_design(
+  recipe: Recipe(token),
+  design: fn(UIVariant, UIAppearance, UIState) -> List(token),
+) -> Recipe(token) {
+  Recipe(..recipe, design:)
+}
+
+pub fn recipe_size(
+  recipe: Recipe(token),
+  size: fn(UISize) -> List(token),
+) -> Recipe(token) {
+  Recipe(..recipe, size:)
+}
+
+pub fn recipe_shape(
+  recipe: Recipe(token),
+  shape: fn(UIShape) -> List(token),
+) -> Recipe(token) {
+  Recipe(..recipe, shape:)
+}
+
+pub fn recipe_elevation(
+  recipe: Recipe(token),
+  elevation: fn(UIElevation) -> List(token),
+) -> Recipe(token) {
+  Recipe(..recipe, elevation:)
+}
+
+pub fn recipe_stacking(
+  recipe: Recipe(token),
+  stacking: fn(UIStacking) -> List(token),
+) -> Recipe(token) {
+  Recipe(..recipe, stacking:)
+}
+
+pub fn recipe_layout(
+  recipe: Recipe(token),
+  layout: fn(UILayout) -> List(token),
+) -> Recipe(token) {
+  Recipe(..recipe, layout:)
+}
+
+/// Anexa tokens ao final da base da receita sem sobrescrever tokens existentes.
+pub fn recipe_append_base(
+  recipe: Recipe(token),
+  extra: List(token),
+) -> Recipe(token) {
+  let prev = recipe.base
+  Recipe(..recipe, base: fn() { list.append(prev(), extra) })
+}
+
+/// Antecede tokens a base da receita preservando precedencia de tokens do
+/// chamador.
+pub fn recipe_prepend_base(
+  recipe: Recipe(token),
+  prefix: List(token),
+) -> Recipe(token) {
+  let prev = recipe.base
+  Recipe(..recipe, base: fn() { list.append(prefix, prev()) })
+}
+
+/// Substitui a receita do tema preservando o `Style` atual.
+pub fn with_recipe(
+  theme: UITheme(token),
+  recipe: Recipe(token),
+) -> UITheme(token) {
+  UITheme(..theme, recipe:)
+}
+
+/// Anexa tokens a base do tema sem destruir tokens anteriores.
+pub fn append_base(
+  theme: UITheme(token),
+  extra: List(token),
+) -> UITheme(token) {
+  UITheme(..theme, recipe: recipe_append_base(theme.recipe, extra))
+}
+
+/// Antecede tokens estruturais a base do tema preservando overrides do usuario.
+pub fn prepend_base(
+  theme: UITheme(token),
+  prefix: List(token),
+) -> UITheme(token) {
+  UITheme(..theme, recipe: recipe_prepend_base(theme.recipe, prefix))
+}
+
+pub fn with_base_to_tokens(
+  theme: UITheme(token),
+  base: fn() -> List(token),
+) -> UITheme(token) {
+  UITheme(..theme, recipe: Recipe(..theme.recipe, base:))
+}
+
+pub fn with_design_to_tokens(
+  theme: UITheme(token),
+  design: fn(UIVariant, UIAppearance, UIState) -> List(token),
+) -> UITheme(token) {
+  UITheme(..theme, recipe: Recipe(..theme.recipe, design:))
+}
+
+pub fn with_stacking_to_tokens(
+  theme: UITheme(token),
+  stacking: fn(UIStacking) -> List(token),
+) -> UITheme(token) {
+  UITheme(..theme, recipe: Recipe(..theme.recipe, stacking:))
+}
+
+pub fn with_elevation_to_tokens(
+  theme: UITheme(token),
+  elevation: fn(UIElevation) -> List(token),
+) -> UITheme(token) {
+  UITheme(..theme, recipe: Recipe(..theme.recipe, elevation:))
+}
+
+pub fn with_size_to_tokens(
+  theme: UITheme(token),
+  size: fn(UISize) -> List(token),
+) -> UITheme(token) {
+  UITheme(..theme, recipe: Recipe(..theme.recipe, size:))
+}
+
+pub fn with_shape_to_tokens(
+  theme: UITheme(token),
+  shape: fn(UIShape) -> List(token),
+) -> UITheme(token) {
+  UITheme(..theme, recipe: Recipe(..theme.recipe, shape:))
+}
+
+pub fn with_layout_to_tokens(
+  theme: UITheme(token),
+  layout: fn(UILayout) -> List(token),
+) -> UITheme(token) {
+  UITheme(..theme, recipe: Recipe(..theme.recipe, layout:))
+}
+
+// --- Internal ---------------------------------------------------------------
 
 fn resolve_option(
   value: Option(a),

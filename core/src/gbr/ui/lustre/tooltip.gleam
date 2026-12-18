@@ -19,7 +19,7 @@ import gbr/ui/lustre/token/display
 import gbr/ui/theme
 
 pub opaque type Model {
-  Model(theme: theme.UITheme(lustre.UILustre), f: Bool)
+  Model(theme: theme.UITheme(lustre.UILustre))
 }
 
 pub fn new() {
@@ -28,7 +28,7 @@ pub fn new() {
     |> theme.with_base_to_tokens(base_tokens)
     |> theme.with_layout_to_tokens(layout_tokens)
 
-  Model(theme:, f: True)
+  Model(theme:)
 }
 
 pub fn left(model) {
@@ -63,16 +63,30 @@ pub fn right_bottom(model) {
   display.layout_absolute_end_end() |> with_layout(model, _)
 }
 
-pub fn view(model, a, e) {
-  let Model(theme:, ..) = model
+pub fn with_theme(
+  model: Model,
+  map: fn(theme.UITheme(lustre.UILustre)) -> theme.UITheme(lustre.UILustre),
+) -> Model {
+  Model(theme: map(model.theme))
+}
+
+pub fn with_recipe(
+  model: Model,
+  recipe: theme.Recipe(lustre.UILustre),
+) -> Model {
+  Model(theme: theme.with_recipe(model.theme, recipe))
+}
+
+pub fn view(model: Model, a, e) {
+  let Model(theme:) = model
 
   lustre.div(theme, a, e)
 }
 
 // --- Internal ---------------------------------------------------------------
 
-fn with_layout(model, layout) {
-  Model(..model, theme: theme.with_layout(model.theme, Some(layout)))
+fn with_layout(model: Model, layout) {
+  Model(theme: theme.with_layout(model.theme, Some(layout)))
 }
 
 fn base_tokens() {

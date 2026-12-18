@@ -1,22 +1,31 @@
-//// GBR: UI Divider elemento visual.
+//// GBR: UI Divider elemento visual headless (`<hr>`).
 
-import gbr/ui/lustre
-import gbr/ui/theme
+import lustre/attribute.{type Attribute}
+import lustre/element.{type Element}
+
+import gbr/ui/lustre.{type UILustre}
+import gbr/ui/theme.{type Recipe, type UITheme}
 
 pub opaque type Model {
-  Model(theme: theme.UITheme(lustre.UILustre), f: Bool)
+  Model(theme: UITheme(UILustre))
 }
 
-pub fn new() {
-  Model(theme: theme.new(), f: True)
+pub fn new() -> Model {
+  Model(theme: theme.new())
 }
 
-/// Transforma o tema do divisor `<hr>`.
-pub fn with_theme(model, map) {
-  Model(..model, theme: map(model.theme))
+pub fn with_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
+  Model(theme: map(model.theme))
 }
 
-pub fn view(model, a) {
-  let Model(theme:, ..) = model
-  lustre.hr(theme, a)
+pub fn with_recipe(model: Model, recipe: Recipe(UILustre)) -> Model {
+  Model(theme: theme.with_recipe(model.theme, recipe))
+}
+
+pub fn view(model: Model, attrs: List(Attribute(msg))) -> Element(msg) {
+  let Model(theme:) = model
+  lustre.hr(theme, attrs)
 }

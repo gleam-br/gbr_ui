@@ -1,46 +1,44 @@
-//// Lustre tests
+//// Canonical Lustre & Tailwind bucket-sorting contract tests.
 
+import gleam/string
 import gleeunit/should
+import lustre/element
 
 import gbr/ui/lustre
 import gbr/ui/theme
 
-pub fn sort_tailwind_classes_test() {
+pub fn sort_tailwind_classes_separates_text_size_from_text_color_test() {
   let tokens = [
-    lustre.Class("text-sm hover:bg-red-500"),
-    lustre.Class("w-full flex"),
-    lustre.Class("bg-blue-500"),
-    lustre.Class("text-gray-900 absolute"),
+    lustre.Class("text-sm hover:bg-brand-600"),
+    lustre.Class("w-full flex px-4"),
+    lustre.Class("bg-surface"),
+    lustre.Class("text-ink absolute"),
   ]
 
-  let sorted = lustre.sort_tailwind_classes(tokens)
-
-  sorted
+  lustre.sort_tailwind_classes(tokens)
   |> should.equal(
-    "flex absolute w-full text-sm text-gray-900 bg-blue-500 hover:bg-red-500",
+    "flex absolute w-full px-4 text-sm bg-surface text-ink hover:bg-brand-600",
   )
 }
 
-pub fn sort_tailwind_classes_deduplication_test() {
+pub fn sort_tailwind_classes_unifies_class_and_conditional_classes_test() {
   let tokens = [
-    lustre.Class("bg-blue-500"),
-    lustre.Class("flex"),
-    lustre.Class("bg-red-500"),
-    lustre.Class("flex"),
-    lustre.Class("w-full"),
-    lustre.Class("bg-green-500"),
+    lustre.Class("flex bg-surface"),
+    lustre.Classes([
+      #("p-4 bg-surface", True),
+      #("hidden", False),
+      #("text-ink", True),
+    ]),
   ]
 
-  let sorted = lustre.sort_tailwind_classes(tokens)
-
-  sorted
-  |> should.equal("flex w-full bg-blue-500 bg-red-500 bg-green-500")
+  lustre.sort_tailwind_classes(tokens)
+  |> should.equal("flex p-4 bg-surface text-ink")
 }
 
-pub fn from_classes_test() {
-  let ui_theme = lustre.from_class("flex gap-2")
+pub fn to_lustre_omits_empty_class_attribute_test() {
+  let html =
+    lustre.div(theme.new(), [], [lustre.text("plain")])
+    |> element.to_string()
 
-  theme.paint(ui_theme)
-  |> lustre.sort_tailwind_classes
-  |> should.equal("flex gap-2")
+  string.contains(html, "class=") |> should.be_false()
 }

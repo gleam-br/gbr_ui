@@ -1,4 +1,7 @@
-//// Internal Tailwind class bucket-sorting helper for `gbr/ui/lustre`.
+//// Canonical Tailwind class bucket-sorting helper for `gbr/ui/lustre`.
+////
+//// Precedencia deterministica:
+//// Layout -> Sizing -> Typography -> Colors -> Other -> States
 
 import gleam/list
 import gleam/string
@@ -14,21 +17,26 @@ type Buckets {
   )
 }
 
+/// Ordena e deduplica uma lista de strings de classes Tailwind.
 pub fn sort_class_strings(all_classes: List(String)) -> String {
   let unique_classes =
     all_classes
-    |> list.unique()
     |> list.reverse()
+    |> list.unique()
 
   let empty = Buckets([], [], [], [], [], [])
   bucket_sort(unique_classes, empty)
 }
 
+/// Acumula tokens de classe ignorando entradas vazias.
 pub fn push_classes(classes: List(String), acc: List(String)) -> List(String) {
   case classes {
     [] -> acc
-    ["", ..rest] -> push_classes(rest, acc)
-    [class, ..rest] -> push_classes(rest, [string.trim(class), ..acc])
+    [class, ..rest] ->
+      case string.trim(class) {
+        "" -> push_classes(rest, acc)
+        trimmed -> push_classes(rest, [trimmed, ..acc])
+      }
   }
 }
 
@@ -86,20 +94,79 @@ fn has_any_prefix(class: String, prefixes: List(String)) -> Bool {
 
 fn is_layout_class(class: String) -> Bool {
   has_any_prefix(class, [
-    "flex", "grid", "block", "hidden", "absolute", "relative", "fixed",
+    "flex", "inline-flex", "grid", "inline-grid", "block", "inline-block",
+    "inline", "hidden", "absolute", "relative", "fixed", "sticky", "static",
+    "inset-", "top-", "bottom-", "left-", "right-", "z-", "overflow-", "items-",
+    "justify-", "content-", "self-", "shrink", "grow",
   ])
 }
 
 fn is_sizing_class(class: String) -> Bool {
   has_any_prefix(class, [
-    "w-", "h-", "size-", "m-", "p-", "gap-", "min-", "max-",
+    "w-", "h-", "size-", "m-", "mx-", "my-", "mt-", "mb-", "ml-", "mr-", "-m",
+    "p-", "px-", "py-", "pt-", "pb-", "pl-", "pr-", "gap-", "space-", "min-",
+    "max-", "basis-", "aspect-",
   ])
 }
 
 fn is_typography_class(class: String) -> Bool {
-  has_any_prefix(class, ["text-", "font-", "leading-", "tracking-"])
+  case string.starts_with(class, "text-") {
+    True -> is_text_typography(class)
+    False ->
+      has_any_prefix(class, [
+        "font-",
+        "leading-",
+        "tracking-",
+        "whitespace-",
+        "truncate",
+        "uppercase",
+        "lowercase",
+        "capitalize",
+        "tabular-nums",
+      ])
+  }
+}
+
+fn is_text_typography(class: String) -> Bool {
+  list.contains(
+    [
+      "text-xs",
+      "text-sm",
+      "text-base",
+      "text-lg",
+      "text-xl",
+      "text-2xl",
+      "text-3xl",
+      "text-4xl",
+      "text-5xl",
+      "text-6xl",
+      "text-left",
+      "text-center",
+      "text-right",
+      "text-justify",
+      "text-wrap",
+      "text-nowrap",
+      "text-balance",
+      "text-pretty",
+      "text-ellipsis",
+      "text-clip",
+    ],
+    class,
+  )
+  || string.starts_with(class, "text-[")
 }
 
 fn is_color_class(class: String) -> Bool {
-  has_any_prefix(class, ["bg-", "border", "shadow-", "ring-"])
+  has_any_prefix(class, [
+    "bg-",
+    "text-",
+    "border",
+    "shadow-",
+    "ring-",
+    "outline-",
+    "accent-",
+    "fill-",
+    "stroke-",
+    "opacity-",
+  ])
 }

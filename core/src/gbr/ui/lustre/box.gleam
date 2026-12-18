@@ -1,18 +1,24 @@
-//// GBR: UI Box Layout.
+//// GBR: UI Box Layout — Primitiva estrutural headless.
 
 import gleam/option.{Some}
 
-import gbr/ui/lustre
+import lustre/attribute.{type Attribute}
+import lustre/element.{type Element}
+
+import gbr/ui/lustre.{type UILustre}
 import gbr/ui/lustre/token/display
 import gbr/ui/lustre/token/scale
-import gbr/ui/theme
+import gbr/ui/theme.{type Recipe, type UITheme}
 
+/// Modelo de caixa estrutural headless.
 pub opaque type Model {
-  Model(theme: theme.UITheme(lustre.UILustre), f: Bool)
+  Model(theme: UITheme(UILustre))
 }
 
-pub fn new() {
-  let theme =
+/// Cria uma caixa com mapeadores estruturais padrao (tamanho, forma, Z,
+/// elevacao, layout).
+pub fn new() -> Model {
+  let base_theme =
     theme.new()
     |> theme.with_size_to_tokens(size_tokens)
     |> theme.with_shape_to_tokens(scale.shape_tokens)
@@ -20,49 +26,63 @@ pub fn new() {
     |> theme.with_elevation_to_tokens(scale.elevation_tokens)
     |> theme.with_layout_to_tokens(display.layout_tokens)
 
-  Model(theme:, f: True)
+  Model(theme: base_theme)
 }
 
-pub fn with_theme(model, base_tokens) {
-  Model(..model, theme: model.theme |> theme.with_base_to_tokens(base_tokens))
+/// Transforma o tema da caixa de forma composicional.
+pub fn with_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
+  Model(theme: map(model.theme))
 }
 
-pub fn with_theme_design(model, to_design) {
-  Model(..model, theme: model.theme |> theme.with_design_to_tokens(to_design))
+/// Aplica uma receita reutilizavel a caixa preservando seu `Style`.
+pub fn with_recipe(model: Model, recipe: Recipe(UILustre)) -> Model {
+  Model(theme: theme.with_recipe(model.theme, recipe))
 }
 
-pub fn with_theme_size(model, size) {
-  Model(..model, theme: model.theme |> theme.with_size(size |> Some))
+/// Define o tamanho semantico da caixa.
+pub fn with_size(model: Model, size: theme.UISize) -> Model {
+  Model(theme: theme.with_size(model.theme, Some(size)))
 }
 
-pub fn with_theme_shape(model, shape) {
-  Model(..model, theme: model.theme |> theme.with_shape(shape |> Some))
+/// Define o formato semantico da caixa.
+pub fn with_shape(model: Model, shape: theme.UIShape) -> Model {
+  Model(theme: theme.with_shape(model.theme, Some(shape)))
 }
 
-pub fn with_theme_stacking(model, stacking) {
-  Model(..model, theme: model.theme |> theme.with_stacking(stacking |> Some))
+/// Define o empilhamento Z semantico da caixa.
+pub fn with_stacking(model: Model, stacking: theme.UIStacking) -> Model {
+  Model(theme: theme.with_stacking(model.theme, Some(stacking)))
 }
 
-pub fn with_theme_elevation(model, elevation) {
-  Model(..model, theme: model.theme |> theme.with_elevation(elevation |> Some))
+/// Define a elevacao semantica da caixa.
+pub fn with_elevation(model: Model, elevation: theme.UIElevation) -> Model {
+  Model(theme: theme.with_elevation(model.theme, Some(elevation)))
 }
 
-pub fn with_theme_layout(model, layout) {
-  Model(..model, theme: model.theme |> theme.with_layout(layout |> Some))
+/// Define o posicionamento semantico da caixa.
+pub fn with_layout(model: Model, layout: theme.UILayout) -> Model {
+  Model(theme: theme.with_layout(model.theme, Some(layout)))
 }
 
-pub fn view(model, a, e) {
-  let Model(theme:, ..) = model
-
-  lustre.div(theme, a, e)
+/// Renderiza a caixa como `<div>` tematico.
+pub fn view(
+  model: Model,
+  attrs: List(Attribute(msg)),
+  children: List(Element(msg)),
+) -> Element(msg) {
+  let Model(theme:) = model
+  lustre.div(theme, attrs, children)
 }
 
-// --- Internal
+// --- Internal ---------------------------------------------------------------
 
-fn size_tokens(size) {
+fn size_tokens(size: theme.UISize) -> List(UILustre) {
   [display.size_text_token(size)]
 }
 
-fn stack_tokens(stack) {
+fn stack_tokens(stack: theme.UIStacking) -> List(UILustre) {
   [display.stacking_token(stack)]
 }

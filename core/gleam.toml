@@ -1,6 +1,6 @@
 name = "gbr_ui"
-version = "1.1.2"
-description = "Gleam-BR: UI design system library"
+version = "2.0.0"
+description = "Gleam-BR: Headless UI & Algebraic Design System Engine"
 
 repository = { type = "github", user = "gleam-br", repo = "gbr_ui", path = "core" }
 licences = ["Apache-2.0"]
@@ -8,10 +8,7 @@ links = []
 
 [dependencies]
 gleam_stdlib = ">= 1.0.0 and < 2.0.0"
-gleam_json = ">= 3.1.0 and < 4.0.0"
-
 lustre = ">= 5.7.0 and < 6.0.0"
-justin = ">= 1.1.0 and < 2.0.0"
 
 [dev-dependencies]
 gleeunit = ">= 1.9.0 and < 2.0.0"

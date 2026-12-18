@@ -185,7 +185,7 @@ pub fn size_to_border_end_start(size: theme.UISize) {
   |> lustre.Class
 }
 
-pub fn size_border_end_end(size: theme.UISize) {
+pub fn size_to_border_end_end(size: theme.UISize) {
   case size {
     theme.SizeXxl -> "border-ee-7"
     theme.SizeXl -> "border-ee-6"

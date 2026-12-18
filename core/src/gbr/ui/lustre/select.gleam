@@ -106,11 +106,11 @@ pub fn view_option(item, theme, a) {
 
   case item {
     Item(text:, selected:) ->
-      lustre.option(theme, text, [
-        attribute.value(value),
-        attribute.selected(selected),
-        ..a
-      ])
+      lustre.option(
+        theme,
+        [attribute.value(value), attribute.selected(selected), ..a],
+        text,
+      )
     Group(label:, items:) ->
       lustre.optgroup(
         theme,

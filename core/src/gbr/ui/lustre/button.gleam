@@ -1,19 +1,20 @@
-//// 🎛️ UI Lustre Button
+//// GBR: UI Lustre Button — Botao headless com semantica A11y derivada do
+//// `UIState` (`StateDisabled` -> `disabled`, `StateLoading` -> `aria-busy`).
 
-import gbr/ui/theme
 import gleam/option.{type Option}
 
-import lustre/attribute as a
-import lustre/element as el
+import lustre/attribute.{type Attribute} as a
+import lustre/element.{type Element}
 
-import gbr/ui/lustre
+import gbr/ui/lustre.{type UILustre}
+import gbr/ui/theme.{type Recipe, type UITheme}
 
-/// Dados do botão.
+/// Modelo do botao headless.
 pub opaque type Model {
-  Model(kind: Kind, theme: theme.UITheme(lustre.UILustre))
+  Model(kind: Kind, theme: UITheme(UILustre))
 }
 
-/// Tipo do botão.
+/// Tipo semantico do botao ou link estilizado como botao.
 pub type Kind {
   Submit
   Normal
@@ -21,78 +22,105 @@ pub type Kind {
   Link(href: String, target: Option(String))
 }
 
-/// Cria um botão baseado no tipo.
-pub fn new(kind) {
+pub fn new(kind: Kind) -> Model {
   Model(kind:, theme: theme.new())
 }
 
-/// Cria um botão do tipo normal 'button'.
-pub fn normal() {
+pub fn normal() -> Model {
   new(Normal)
 }
 
-/// Cria um botão do tipo 'submit'.
-pub fn submit() {
+pub fn submit() -> Model {
   new(Submit)
 }
 
-/// Cria um botão do tipo 'reset'.
-pub fn reset() {
+pub fn reset() -> Model {
   new(Reset)
 }
 
-/// Cria um botão do tipo link `html.a`.
-pub fn link(href, target) {
+pub fn link(href: String, target: Option(String)) -> Model {
   new(Link(href:, target:))
 }
 
-/// Altera o tipo do botão.
-pub fn with_type(model, kind) {
+pub fn with_type(model: Model, kind: Kind) -> Model {
   Model(..model, kind:)
 }
 
-/// Transforma o tema.
-pub fn with_theme(model, transform) {
-  Model(..model, theme: model.theme |> transform)
+pub fn with_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
+  Model(..model, theme: map(model.theme))
 }
 
-/// Visualizar um botão temático.
-pub fn view(
-  button,
-  attributes attributes: List(a.Attribute(msg)),
-  elements elements: List(el.Element(msg)),
-) -> el.Element(msg) {
-  let Model(kind:, theme:) = button
-  case kind {
-    Link(href:, target:) -> view_link(theme, href, target, attributes, elements)
-    _ -> {
-      let type_ = kind_to_string(kind)
-      let attributes = [a.type_(type_), ..attributes]
+pub fn with_recipe(model: Model, recipe: Recipe(UILustre)) -> Model {
+  Model(..model, theme: theme.with_recipe(model.theme, recipe))
+}
 
-      lustre.button(theme, attributes, elements)
+/// Renderiza o botao derivando atributos A11y do `UIState` do tema.
+pub fn view(
+  model: Model,
+  attributes attrs: List(Attribute(msg)),
+  elements children: List(Element(msg)),
+) -> Element(msg) {
+  let Model(kind:, theme:) = model
+  let state_attrs = state_to_attributes(theme.style(theme).state, kind)
+
+  case kind {
+    Link(href:, target:) ->
+      view_link(theme, href, target, state_attrs, attrs, children)
+    _ -> {
+      let all_attrs = [a.type_(kind_to_string(kind)), ..state_attrs]
+      lustre.button(theme, append_attrs(all_attrs, attrs), children)
     }
   }
 }
 
-// --- Internal ----------------------------------------------------------------
+// --- Internal ---------------------------------------------------------------
 
-fn view_link(theme, href, target, attributes, elements) {
-  let attributes = [
-    a.href(href),
-    a.attribute("role", "link"),
+fn view_link(
+  theme: UITheme(UILustre),
+  href: String,
+  target: Option(String),
+  state_attrs: List(Attribute(msg)),
+  attrs: List(Attribute(msg)),
+  children: List(Element(msg)),
+) -> Element(msg) {
+  let target_attr =
     target
-      |> option.map(a.target)
-      |> option.unwrap(a.none()),
-    ..attributes
-  ]
-
-  lustre.a(theme, attributes, elements)
+    |> option.map(a.target)
+    |> option.unwrap(a.none())
+  let base = [a.href(href), a.attribute("role", "link"), target_attr]
+  let all = append_attrs(base, append_attrs(state_attrs, attrs))
+  lustre.a(theme, all, children)
 }
 
-fn kind_to_string(button: Kind) -> String {
-  case button {
+fn state_to_attributes(
+  state: theme.UIState,
+  kind: Kind,
+) -> List(Attribute(msg)) {
+  case state, kind {
+    theme.StateDisabled, Link(_, _) -> [a.attribute("aria-disabled", "true")]
+    theme.StateDisabled, _ -> [a.disabled(True)]
+    theme.StateLoading, _ -> [a.attribute("aria-busy", "true")]
+    _, _ -> []
+  }
+}
+
+fn append_attrs(
+  prefix: List(Attribute(msg)),
+  tail: List(Attribute(msg)),
+) -> List(Attribute(msg)) {
+  case prefix {
+    [] -> tail
+    [first, ..rest] -> [first, ..append_attrs(rest, tail)]
+  }
+}
+
+fn kind_to_string(kind: Kind) -> String {
+  case kind {
     Submit -> "submit"
     Reset -> "reset"
-    _ -> "button"
+    Normal | Link(_, _) -> "button"
   }
 }

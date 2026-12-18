@@ -84,8 +84,9 @@ pub fn view(render, a, e) {
   lustre.ul(theme, a, e)
 }
 
-/// Retorna um `html.li` temático.
-/// Uso: `view_item(_, render_item, theme, [], []) |> render(model, _) |> view([], [])`
+/// Retorna um `html.li` tematico.
+/// Uso: `view_item(_, render_item, theme, [], [])`
+/// `|> render(model, _) |> view([], [])`
 pub fn view_item(item, render, theme, a, e) {
   let #(id, item) = item
   lustre.li(theme, [attribute.id(id), ..a], [render(item), e])

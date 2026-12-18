@@ -1,0 +1,190 @@
+/* GBR UI Core — Canonical Semantic Design Token Contract (--gbr-*)
+ * White-label contract shared by gbr_ui/pdv, admin, erp, blog, site, mobile.
+ * Consumers override only :root / .dark --gbr-* variables to rebrand 100%.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces & Ink */
+  --gbr-canvas: #f8fafc;
+  --gbr-surface: #ffffff;
+  --gbr-surface-subtle: #f1f5f9;
+  --gbr-border: #e2e8f0;
+  --gbr-ink: #0f172a;
+  --gbr-ink-muted: #475569;
+
+  /* Brand Accent (Selection, Active Nav, Secondary CTA) */
+  --gbr-brand-50: #eef2ff;
+  --gbr-brand-100: #e0e7ff;
+  --gbr-brand-200: #c7d2fe;
+  --gbr-brand-500: #6366f1;
+  --gbr-brand-600: #4f46e5;
+  --gbr-brand-700: #4338ca;
+  --gbr-brand-ink: #3730a3;
+
+  /* Primary Action (WCAG AA/AAA Contrast) */
+  --gbr-action-50: #ecfdf5;
+  --gbr-action-100: #d1fae5;
+  --gbr-action-200: #a7f3d0;
+  --gbr-action-600: #059669;
+  --gbr-action-700: #047857;
+  --gbr-action-ink: #065f46;
+
+  /* Structural Anchor (Top Bar / Chrome) */
+  --gbr-anchor-900: #0f172a;
+  --gbr-anchor-950: #020617;
+  --gbr-anchor-ink: #f8fafc;
+  --gbr-anchor-muted: #cbd5e1;
+
+  /* Semantic Feedback */
+  --gbr-warn-50: #fef3c7;
+  --gbr-warn-200: #fde68a;
+  --gbr-warn-ink: #92400e;
+
+  --gbr-danger-50: #fef2f2;
+  --gbr-danger-200: #fecaca;
+  --gbr-danger-700: #b91c1c;
+  --gbr-danger-800: #991b1b;
+  --gbr-danger-ink: #991b1b;
+
+  --gbr-info-50: #eff6ff;
+  --gbr-info-200: #bfdbfe;
+  --gbr-info-ink: #1d4ed8;
+
+  /* Live Status Indicators */
+  --gbr-status-ok: #10b981;
+  --gbr-status-busy: #fbbf24;
+  --gbr-status-warn: #f59e0b;
+  --gbr-status-retry: #f97316;
+  --gbr-status-error: #f43f5e;
+
+  /* Typography & Geometry */
+  --gbr-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --gbr-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  --gbr-radius-card: 1rem;
+  --gbr-radius-btn: 0.75rem;
+  --gbr-radius-input: 0.75rem;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --gbr-canvas: #0b1120;
+  --gbr-surface: #131c31;
+  --gbr-surface-subtle: #1e293b;
+  --gbr-border: #334155;
+  --gbr-ink: #f1f5f9;
+  --gbr-ink-muted: #94a3b8;
+
+  --gbr-brand-50: #1e1b4b;
+  --gbr-brand-100: #312e81;
+  --gbr-brand-200: #4338ca;
+  --gbr-brand-500: #818cf8;
+  --gbr-brand-600: #6366f1;
+  --gbr-brand-700: #4f46e5;
+  --gbr-brand-ink: #c7d2fe;
+
+  --gbr-action-50: #064e3b;
+  --gbr-action-100: #065f46;
+  --gbr-action-200: #047857;
+  --gbr-action-600: #10b981;
+  --gbr-action-700: #059669;
+  --gbr-action-ink: #6ee7b7;
+
+  --gbr-anchor-900: #020617;
+  --gbr-anchor-950: #000000;
+  --gbr-anchor-ink: #f8fafc;
+  --gbr-anchor-muted: #94a3b8;
+
+  --gbr-warn-50: #2b200a;
+  --gbr-warn-200: #664912;
+  --gbr-warn-ink: #fcd34d;
+
+  --gbr-danger-50: #2d1215;
+  --gbr-danger-200: #70242c;
+  --gbr-danger-700: #dc2626;
+  --gbr-danger-800: #b91c1c;
+  --gbr-danger-ink: #fca5a5;
+
+  --gbr-info-50: #10213d;
+  --gbr-info-200: #1e4078;
+  --gbr-info-ink: #93c5fd;
+
+  --gbr-status-ok: #34d399;
+  --gbr-status-busy: #fcd34d;
+  --gbr-status-warn: #fbbf24;
+  --gbr-status-retry: #fb923c;
+  --gbr-status-error: #fb7185;
+}
+
+@theme inline {
+  --color-canvas: var(--gbr-canvas);
+  --color-surface: var(--gbr-surface);
+  --color-surface-subtle: var(--gbr-surface-subtle);
+  --color-border: var(--gbr-border);
+  --color-ink: var(--gbr-ink);
+  --color-ink-muted: var(--gbr-ink-muted);
+
+  --color-brand-50: var(--gbr-brand-50);
+  --color-brand-100: var(--gbr-brand-100);
+  --color-brand-200: var(--gbr-brand-200);
+  --color-brand-500: var(--gbr-brand-500);
+  --color-brand-600: var(--gbr-brand-600);
+  --color-brand-700: var(--gbr-brand-700);
+  --color-brand-ink: var(--gbr-brand-ink);
+
+  --color-action-50: var(--gbr-action-50);
+  --color-action-100: var(--gbr-action-100);
+  --color-action-200: var(--gbr-action-200);
+  --color-action-600: var(--gbr-action-600);
+  --color-action-700: var(--gbr-action-700);
+  --color-action-ink: var(--gbr-action-ink);
+
+  --color-anchor-900: var(--gbr-anchor-900);
+  --color-anchor-950: var(--gbr-anchor-950);
+  --color-anchor-ink: var(--gbr-anchor-ink);
+  --color-anchor-muted: var(--gbr-anchor-muted);
+
+  --color-warn-50: var(--gbr-warn-50);
+  --color-warn-200: var(--gbr-warn-200);
+  --color-warn-ink: var(--gbr-warn-ink);
+
+  --color-danger-50: var(--gbr-danger-50);
+  --color-danger-200: var(--gbr-danger-200);
+  --color-danger-700: var(--gbr-danger-700);
+  --color-danger-800: var(--gbr-danger-800);
+  --color-danger-ink: var(--gbr-danger-ink);
+
+  --color-info-50: var(--gbr-info-50);
+  --color-info-200: var(--gbr-info-200);
+  --color-info-ink: var(--gbr-info-ink);
+
+  --color-status-ok: var(--gbr-status-ok);
+  --color-status-busy: var(--gbr-status-busy);
+  --color-status-warn: var(--gbr-status-warn);
+  --color-status-retry: var(--gbr-status-retry);
+  --color-status-error: var(--gbr-status-error);
+
+  --font-sans: var(--gbr-font-sans);
+  --font-mono: var(--gbr-font-mono);
+
+  --radius-card: var(--gbr-radius-card);
+  --radius-btn: var(--gbr-radius-btn);
+  --radius-input: var(--gbr-radius-input);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--gbr-canvas);
+    color: var(--gbr-ink);
+    font-family: var(--font-sans);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}

@@ -110,6 +110,14 @@ pub fn with_theme(model, map) {
   Model(..model, theme: map(model.theme))
 }
 
+/// Aplica uma receita reutilizavel preservando o `Style`.
+pub fn with_recipe(
+  model: Model,
+  recipe: theme.Recipe(lustre.UILustre),
+) -> Model {
+  Model(..model, theme: theme.with_recipe(model.theme, recipe))
+}
+
 // --- Api
 
 /// View contendo um elemento de texto somente.
@@ -123,26 +131,26 @@ pub fn view_text(model, text, a) {
 /// - elements: Elementos para a tipografia, incluídos ao final.
 pub fn view(model: Model, attributes attributes, elements elements) {
   let Model(kind:, wrap:, overflow:, theme:) = model
-  let attributes = [
-    wrap_to_class(wrap),
-    overflow_to_class(overflow),
-    ..attributes
-  ]
+  let resolved_theme =
+    theme
+    |> theme.append_base([wrap_to_token(wrap), overflow_to_token(overflow)])
 
   case kind {
-    H1 -> lustre.to_lustre(theme, attributes, elements, h.h1)
-    H2 -> lustre.to_lustre(theme, attributes, elements, h.h2)
-    H3 -> lustre.to_lustre(theme, attributes, elements, h.h3)
-    H4 -> lustre.to_lustre(theme, attributes, elements, h.h4)
-    H5 -> lustre.to_lustre(theme, attributes, elements, h.h5)
-    H6 -> lustre.to_lustre(theme, attributes, elements, h.h6)
-    Small -> lustre.to_lustre(theme, attributes, elements, h.small)
-    Strong(_) -> lustre.to_lustre(theme, attributes, elements, h.strong)
-    Pre(_) -> lustre.to_lustre(theme, attributes, elements, h.pre)
-    Span(_) -> lustre.to_lustre(theme, attributes, elements, h.span)
-    Label(_) -> lustre.to_lustre(theme, attributes, elements, h.label)
-    Legend(_) -> lustre.to_lustre(theme, attributes, elements, h.legend)
-    Paragraph(_) -> lustre.to_lustre(theme, attributes, elements, h.p)
+    H1 -> lustre.to_lustre(resolved_theme, attributes, elements, h.h1)
+    H2 -> lustre.to_lustre(resolved_theme, attributes, elements, h.h2)
+    H3 -> lustre.to_lustre(resolved_theme, attributes, elements, h.h3)
+    H4 -> lustre.to_lustre(resolved_theme, attributes, elements, h.h4)
+    H5 -> lustre.to_lustre(resolved_theme, attributes, elements, h.h5)
+    H6 -> lustre.to_lustre(resolved_theme, attributes, elements, h.h6)
+    Small -> lustre.to_lustre(resolved_theme, attributes, elements, h.small)
+    Strong(_) ->
+      lustre.to_lustre(resolved_theme, attributes, elements, h.strong)
+    Pre(_) -> lustre.to_lustre(resolved_theme, attributes, elements, h.pre)
+    Span(_) -> lustre.to_lustre(resolved_theme, attributes, elements, h.span)
+    Label(_) -> lustre.to_lustre(resolved_theme, attributes, elements, h.label)
+    Legend(_) ->
+      lustre.to_lustre(resolved_theme, attributes, elements, h.legend)
+    Paragraph(_) -> lustre.to_lustre(resolved_theme, attributes, elements, h.p)
   }
 }
 
@@ -296,20 +304,20 @@ fn kind_is_header(typo) {
   }
 }
 
-fn wrap_to_class(wrap) {
+fn wrap_to_token(wrap: Option(Wrap)) -> lustre.UILustre {
   case wrap {
-    Some(Wrap) -> "text-wrap" |> a.class
-    Some(Balance) -> "text-balance" |> a.class
-    Some(Pretty) -> "text-pretty" |> a.class
-    None -> a.none()
+    Some(Wrap) -> lustre.Class("text-wrap")
+    Some(Balance) -> lustre.Class("text-balance")
+    Some(Pretty) -> lustre.Class("text-pretty")
+    None -> lustre.Empty
   }
 }
 
-fn overflow_to_class(overflow) {
+fn overflow_to_token(overflow: Option(Overflow)) -> lustre.UILustre {
   case overflow {
-    Some(Overflow) -> "truncate" |> a.class
-    Some(Ellipsis) -> "text-ellipsis" |> a.class
-    Some(Clip) -> "text-clip" |> a.class
-    None -> a.none()
+    Some(Overflow) -> lustre.Class("truncate")
+    Some(Ellipsis) -> lustre.Class("text-ellipsis")
+    Some(Clip) -> lustre.Class("text-clip")
+    None -> lustre.Empty
   }
 }

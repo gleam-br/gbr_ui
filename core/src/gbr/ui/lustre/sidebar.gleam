@@ -1,76 +1,69 @@
-//// GBR: UI Sidebar elemento visual.
+//// GBR: UI Sidebar elemento visual headless com controle `open`.
 
-import gleam/result
+import lustre/attribute.{type Attribute}
+import lustre/element.{type Element}
 
-import lustre/attribute
-import lustre/element
-
-import gbr/ui/lustre
-import gbr/ui/theme
-import gbr/ui/theme/grouped
-
-type Id {
-  Main
-  Sidebar
-  Article
-}
+import gbr/ui/lustre.{type UILustre}
+import gbr/ui/theme.{type Recipe, type UITheme}
 
 pub opaque type Model {
-  Model(theme: grouped.Grouped(Id, theme.UITheme(lustre.UILustre)), open: Bool)
-}
-
-pub opaque type Render(msg) {
-  Render(
-    model: Model,
-    sidebar: #(List(attribute.Attribute(msg)), List(element.Element(msg))),
-    article: #(List(attribute.Attribute(msg)), List(element.Element(msg))),
+  Model(
+    open: Bool,
+    theme: UITheme(UILustre),
+    sidebar_theme: UITheme(UILustre),
+    content_theme: UITheme(UILustre),
   )
 }
 
-pub fn render(model) {
-  Render(model:, sidebar: #([], []), article: #([], []))
+pub fn new() -> Model {
+  Model(
+    open: True,
+    theme: lustre.styled("flex min-h-0 flex-1"),
+    sidebar_theme: theme.new(),
+    content_theme: lustre.styled("min-w-0 flex-1"),
+  )
 }
 
-pub fn new() {
-  Model(theme: grouped.new(), open: True)
-}
-
-pub fn with_open(model, open) {
+pub fn with_open(model: Model, open: Bool) -> Model {
   Model(..model, open:)
 }
 
-pub fn with_theme(model, map) {
-  Model(..model, theme: grouped.map(model.theme, Main, map))
+pub fn with_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
+  Model(..model, theme: map(model.theme))
 }
 
-pub fn with_theme_sidebar(model, map) {
-  Model(..model, theme: grouped.map(model.theme, Sidebar, map))
+pub fn with_recipe(model: Model, recipe: Recipe(UILustre)) -> Model {
+  Model(..model, theme: theme.with_recipe(model.theme, recipe))
 }
 
-pub fn with_theme_article(model, map) {
-  Model(..model, theme: grouped.map(model.theme, Article, map))
+pub fn with_sidebar_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
+  Model(..model, sidebar_theme: map(model.sidebar_theme))
 }
 
-pub fn view(render, a, e) {
-  let Render(model:, sidebar:, article:) = render
-  let Model(theme:, ..) = model
+pub fn with_content_theme(
+  model: Model,
+  map: fn(UITheme(UILustre)) -> UITheme(UILustre),
+) -> Model {
+  Model(..model, content_theme: map(model.content_theme))
+}
 
-  let #(sidebar_attributes, sidebar_elements) = sidebar
-  let #(content_attributes, content_elements) = article
-
-  let main =
-    grouped.get(theme, Main)
-    |> result.unwrap(theme.new())
-  let sidebar =
-    grouped.get(theme, Sidebar)
-    |> result.unwrap(theme.new())
-  let content =
-    grouped.get(theme, Article)
-    |> result.unwrap(theme.new())
-
-  lustre.div(main, a, [
-    lustre.aside(sidebar, sidebar_attributes, sidebar_elements),
-    lustre.article(content, content_attributes, content_elements),
-    ..e
-  ])
+pub fn view(
+  model: Model,
+  attrs: List(Attribute(msg)),
+  sidebar_children: List(Element(msg)),
+  content_children: List(Element(msg)),
+) -> Element(msg) {
+  let Model(open:, theme:, sidebar_theme:, content_theme:) = model
+  let aside_el = case open {
+    True -> lustre.aside(sidebar_theme, [], sidebar_children)
+    False -> element.none()
+  }
+  let main_el = lustre.article(content_theme, [], content_children)
+  lustre.div(theme, attrs, [aside_el, main_el])
 }
