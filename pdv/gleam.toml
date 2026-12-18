@@ -1,0 +1,16 @@
+name = "gbr_ui_pdv"
+version = "1.0.0"
+description = "Gleam-BR: White-label POS/PDV UI framework built on gbr_ui/core"
+
+licences = ["Apache-2.0"]
+
+[dependencies]
+gleam_stdlib = ">= 1.0.0 and < 2.0.0"
+lustre = ">= 5.7.0 and < 6.0.0"
+gbr_ui = { path = "../core" }
+
+[dev-dependencies]
+gleeunit = ">= 1.9.0 and < 2.0.0"
+
+[javascript]
+typescript_declarations = true
