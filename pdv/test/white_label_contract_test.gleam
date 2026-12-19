@@ -1,8 +1,7 @@
 //// White-Label Contract Test (Principio 7 — Arquitetura com Imposicao
 //// Automatizada):
-//// Garante que 100% das receitas de `gbr_ui_pdv` emitem EXCLUSIVAMENTE tokens
-//// semanticos `--gbr-*`, proibindo cores hardcoded (`emerald-`, `rose-`,
-//// `slate-`, `#hex`, `rgb(`, etc.).
+//// Garante que 100% das receitas de `gbr_ui_pdv` v2.0 emitem EXCLUSIVAMENTE
+//// tokens semanticos `--gbr-*`, proibindo cores hardcoded.
 
 import gleam/list
 import gleam/string
@@ -65,12 +64,19 @@ pub fn badge_banner_input_status_and_layout_recipes_are_white_label_test() {
     [
       recipe.surface_theme(True, True),
       recipe.surface_theme(False, False),
+      recipe.product_card_theme(True, False),
+      recipe.product_card_theme(False, False),
+      recipe.product_card_theme(False, True),
+      recipe.kbd_theme(),
       recipe.modal_theme(),
+      recipe.drawer_backdrop_theme(),
+      recipe.drawer_panel_theme(),
       recipe.header_theme(),
       recipe.header_wrapper_theme(),
       recipe.bottom_nav_theme(),
       recipe.app_shell_theme(),
       recipe.cockpit_grid_theme(),
+      recipe.receipt_card_theme(),
     ]
     |> list.map(paint_classes)
 
@@ -123,7 +129,15 @@ fn all_states() -> List(theme.UIState) {
 }
 
 fn all_sizes() -> List(theme.UISize) {
-  [theme.SizeXl, theme.SizeLg, theme.SizeMd, theme.SizeSm, theme.SizeXs]
+  [
+    theme.SizeXxs,
+    theme.SizeXs,
+    theme.SizeSm,
+    theme.SizeMd,
+    theme.SizeLg,
+    theme.SizeXl,
+    theme.SizeXxl,
+  ]
 }
 
 fn all_tones() -> List(status.StatusTone) {

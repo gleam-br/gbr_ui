@@ -1,17 +1,13 @@
 //// GBR: UI PDV Icons — Icones vetoriais SVG offline especificos de PDV.
 ////
-//// Icones universais de UI vivem em `gbr/ui/lustre/svg/lucide`.
+//// Icones universais de UI vivem em `gbr/ui/media/lucide`.
 
 import lustre/element.{type Element}
 
-import gbr/ui/lustre/svg/lucide
+import gbr/ui/media/lucide
 
 pub fn pos(size: Int) -> Element(msg) {
-  lucide.icon(size, [
-    "M3 7h18v13H3z",
-    "M3 7l2-4h14l2 4",
-    "M9 14h6",
-  ])
+  lucide.store(size)
 }
 
 pub fn orders(size: Int) -> Element(msg) {

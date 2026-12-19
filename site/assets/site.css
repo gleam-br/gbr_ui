@@ -1,0 +1,33 @@
+/* GBR UI Site — White-Label Institutional & Direct-Sales SaaS Stylesheet
+ * Imports base --gbr-* semantic token contract from gbr_ui/core and adds
+ * editorial rhythm, smooth anchor scrolling, and semantic brand gradients.
+ */
+
+@import "../../core/assets/tokens.css";
+
+:root {
+  --gbr-site-max-w: 80rem;
+  --gbr-site-nav-h: 4rem;
+  --gbr-font-display: var(--gbr-font-sans);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  section[id] {
+    scroll-margin-top: calc(var(--gbr-site-nav-h) + 1rem);
+  }
+}
+
+.gbr-gradient-text {
+  background-image: linear-gradient(
+    110deg,
+    var(--gbr-brand-600),
+    var(--gbr-action-600)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

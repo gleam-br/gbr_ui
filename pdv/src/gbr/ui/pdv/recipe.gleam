@@ -1,8 +1,7 @@
 //// GBR: UI PDV Recipes — Receitas CVA white-label 100% sobre tokens `--gbr-*`.
 ////
-//// ZERO cores hardcoded (`emerald-*`, `slate-*`, `#hex`): qualquer projeto
-//// consumidor muda a identidade inteira sobrescrevendo variaveis CSS
-//// `--gbr-*`.
+//// ZERO cores hardcoded (`emerald-*`, `slate-*`, `#hex`): qualquer consumidor
+//// altera a identidade visual sobrescrevendo variaveis CSS `--gbr-*`.
 
 import gleam/option.{Some}
 
@@ -17,10 +16,10 @@ import gbr/ui/theme.{
   VariantInfo, VariantPrimary, VariantSecondary, VariantSuccess, VariantWarning,
 }
 
-/// Receita CVA estatica e reutilizavel para botoes tateis do PDV.
+/// Receita CVA estatica para botoes tateis do PDV.
 pub fn button_recipe() -> Recipe(UILustre) {
   theme.recipe_new()
-  |> theme.recipe_base(button_base)
+  |> theme.recipe_with_base(button_base())
   |> theme.recipe_design(button_design)
   |> theme.recipe_size(button_size)
   |> theme.recipe_shape(button_shape)
@@ -42,7 +41,7 @@ pub fn button_theme(
 /// Receita CVA estatica para chips de filtro e seletores segmentados.
 pub fn chip_recipe() -> Recipe(UILustre) {
   theme.recipe_new()
-  |> theme.recipe_base(chip_base)
+  |> theme.recipe_with_base(chip_base())
   |> theme.recipe_design(chip_design)
   |> theme.recipe_shape(button_shape)
 }
@@ -61,7 +60,7 @@ pub fn chip_theme(active: Bool, variant: UIVariant) -> UITheme(UILustre) {
 /// Receita CVA estatica para campos `<input>` e `<select>`.
 pub fn input_recipe() -> Recipe(UILustre) {
   theme.recipe_new()
-  |> theme.recipe_base(input_base)
+  |> theme.recipe_with_base(input_base())
   |> theme.recipe_design(input_design)
   |> theme.recipe_size(input_size)
 }
@@ -79,27 +78,50 @@ pub fn input_theme(has_error: Bool, size: UISize) -> UITheme(UILustre) {
 
 /// Tema CVA para superficies de cartao (`surface` + borda semantica).
 pub fn surface_theme(elevated: Bool, padded: Bool) -> UITheme(UILustre) {
-  theme.new()
-  |> theme.with_base_to_tokens(fn() {
-    [
+  theme.from_recipe(
+    lustre.recipe_tokens([
       Class("rounded-card bg-surface border border-border text-ink"),
       Classes([#("shadow-sm", elevated), #("shadow-2xs", !elevated)]),
       Classes([#("p-4", padded)]),
-    ]
-  })
+    ]),
+  )
 }
 
-/// Receita CVA estatica para banners operacionais.
+/// Receita CVA para card de produto no catalogo PDV.
+pub fn product_card_theme(
+  selected: Bool,
+  out_of_stock: Bool,
+) -> UITheme(UILustre) {
+  let state_cls = case out_of_stock, selected {
+    True, _ -> "opacity-60 border-dashed border-border bg-surface-subtle/60"
+    False, True -> "border-brand-500 ring-2 ring-brand-500/25 bg-brand-50/40"
+    False, False -> "border-border bg-surface hover:border-action-600/50"
+  }
+  lustre.styled(
+    "flex flex-col justify-between rounded-card border shadow-2xs "
+    <> "transition-all overflow-hidden "
+    <> state_cls,
+  )
+}
+
+/// Tema white-label para hints de atalho de teclado (`<kbd>`).
+pub fn kbd_theme() -> UITheme(UILustre) {
+  lustre.styled(
+    "hidden md:inline-flex items-center justify-center rounded border "
+    <> "border-border bg-surface-subtle px-1.5 py-0.5 text-[10px] font-mono "
+    <> "font-bold text-ink-muted leading-none",
+  )
+}
+
+/// Receita CVA para banners operacionais.
 pub fn banner_recipe() -> Recipe(UILustre) {
   theme.recipe_new()
-  |> theme.recipe_base(fn() {
-    [
-      Class(
-        "flex flex-wrap items-center justify-between gap-2 rounded-btn "
-        <> "border px-3.5 py-2.5 text-sm",
-      ),
-    ]
-  })
+  |> theme.recipe_with_base([
+    Class(
+      "flex flex-wrap items-center justify-between gap-2 rounded-btn "
+      <> "border px-3.5 py-2.5 text-sm",
+    ),
+  ])
   |> theme.recipe_design(banner_design)
 }
 
@@ -109,17 +131,15 @@ pub fn banner_theme(variant: UIVariant) -> UITheme(UILustre) {
   |> theme.with_variant(variant)
 }
 
-/// Receita CVA estatica para badges/etiquetas semanticas.
+/// Receita CVA para badges/etiquetas semanticas.
 pub fn badge_recipe() -> Recipe(UILustre) {
   theme.recipe_new()
-  |> theme.recipe_base(fn() {
-    [
-      Class(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 "
-        <> "text-xs font-semibold tabular-nums whitespace-nowrap",
-      ),
-    ]
-  })
+  |> theme.recipe_with_base([
+    Class(
+      "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 "
+      <> "text-xs font-semibold tabular-nums whitespace-nowrap",
+    ),
+  ])
   |> theme.recipe_design(badge_design)
 }
 
@@ -141,14 +161,13 @@ pub fn status_dot_theme(tone: StatusTone, pulse: Bool) -> UITheme(UILustre) {
     Retrying -> "bg-status-retry"
     Critical -> "bg-status-error"
   }
-  theme.new()
-  |> theme.with_base_to_tokens(fn() {
-    [
+  theme.from_recipe(
+    lustre.recipe_tokens([
       Class("inline-block size-2.5 shrink-0 rounded-full"),
       Class(color),
       Classes([#("animate-pulse", pulse)]),
-    ]
-  })
+    ]),
+  )
 }
 
 /// Tema para modal overlay `<dialog>`.
@@ -157,6 +176,19 @@ pub fn modal_theme() -> UITheme(UILustre) {
     "fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none max-h-none "
     <> "items-center justify-center bg-anchor-950/75 p-3 sm:p-6 "
     <> "backdrop-blur-xs",
+  )
+}
+
+/// Tema para backdrop de drawer lateral/inferior.
+pub fn drawer_backdrop_theme() -> UITheme(UILustre) {
+  lustre.styled("fixed inset-0 z-50 bg-anchor-950/60 backdrop-blur-xs")
+}
+
+/// Tema para painel interno do drawer.
+pub fn drawer_panel_theme() -> UITheme(UILustre) {
+  lustre.styled(
+    "bg-surface text-ink border-border border shadow-2xl p-4 flex flex-col "
+    <> "gap-3",
   )
 }
 
@@ -195,6 +227,15 @@ pub fn cockpit_grid_theme() -> UITheme(UILustre) {
     "relative flex-1 min-h-0 grid grid-cols-1 "
     <> "lg:grid-cols-[minmax(0,1fr)_400px] "
     <> "xl:grid-cols-[minmax(0,1fr)_430px] overflow-hidden",
+  )
+}
+
+/// Tema para container de comprovante termico 58mm/80mm.
+pub fn receipt_card_theme() -> UITheme(UILustre) {
+  lustre.styled(
+    "w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-card "
+    <> "bg-surface text-ink border border-border shadow-2xl p-5 "
+    <> "flex flex-col gap-4",
   )
 }
 

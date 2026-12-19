@@ -1,6 +1,6 @@
 name = "gbr_ui_storybook"
-description = "GBR: UI Storybook Library"
-version = "1.0.0"
+description = "GBR: UI Storybook Library (zero panic, typed args, decorators)"
+version = "2.0.0"
 target = "javascript"
 gleam = ">=1.17.0"
 
@@ -9,12 +9,12 @@ licences = ["Apache-2.0"]
 links = []
 
 [dependencies]
-gleam_stdlib = "~> 1.0"
-
-lustre = "~> 5.7"
+gleam_stdlib = ">= 1.0.0 and < 2.0.0"
+lustre = ">= 5.7.0 and < 6.0.0"
+gbr_ui = { path = "../core" }
 
 [dev-dependencies]
-gleeunit = "~> 1.11"
+gleeunit = ">= 1.9.0 and < 2.0.0"
 
 [javascript]
 typescript_declarations = true

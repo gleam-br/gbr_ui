@@ -1,6 +1,6 @@
 name = "gbr_ui_pdv"
-version = "1.0.0"
-description = "Gleam-BR: White-label POS/PDV UI framework built on gbr_ui/core"
+version = "2.0.0"
+description = "Gleam-BR: White-label POS/PDV UI framework (Package by Feature)"
 
 licences = ["Apache-2.0"]
 
