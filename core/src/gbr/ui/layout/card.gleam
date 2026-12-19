@@ -9,12 +9,12 @@ import gbr/ui/lustre.{type UILustre}
 import gbr/ui/lustre/token/display
 import gbr/ui/theme.{type Recipe, type UITheme}
 
-/// Modelo de cartao headless (nao sobrescreve tokens do chamador).
+/// Modelo de cartão headless (nao sobrescreve tokens do chamador).
 pub opaque type Model {
   Model(padding: Option(theme.UISize), theme: UITheme(UILustre))
 }
 
-/// Cria um cartao headless limpo.
+/// Cria um cartão headless limpo.
 pub fn new() -> Model {
   Model(padding: None, theme: theme.new())
 }
@@ -29,7 +29,7 @@ pub fn without_padding(model: Model) -> Model {
   Model(..model, padding: None)
 }
 
-/// Transforma o tema do cartao de forma composicional.
+/// Transforma o tema do cartão de forma composicional.
 pub fn with_theme(
   model: Model,
   map: fn(UITheme(UILustre)) -> UITheme(UILustre),
@@ -42,7 +42,7 @@ pub fn with_recipe(model: Model, recipe: Recipe(UILustre)) -> Model {
   Model(..model, theme: theme.merge_recipe(model.theme, recipe))
 }
 
-/// Renderiza o cartao como `<section>` preservando tokens do usuario.
+/// Renderiza o cartão como `<section>` preservando tokens do usuario.
 pub fn view(
   model: Model,
   attrs: List(Attribute(msg)),

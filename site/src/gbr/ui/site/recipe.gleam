@@ -9,6 +9,15 @@ import gbr/ui/theme.{
   AppearanceOutline, StateDisabled, VariantPrimary, VariantSecondary,
 }
 
+/// Tom semantico de fundo para bandas horizontais de site institucional.
+pub type SectionTone {
+  CanvasTone
+  SurfaceTone
+  SubtleTone
+  BrandTintTone
+  AnchorTone
+}
+
 /// Receita CVA estatica para CTAs e botoes institucionais.
 pub fn cta_button_recipe() -> Recipe(UILustre) {
   theme.recipe_new()
@@ -65,6 +74,23 @@ pub fn bento_card_theme(highlighted: Bool) -> UITheme(UILustre) {
   )
 }
 
+/// Tema para coluna de contraste (antes vs. depois).
+pub fn contrast_card_theme(positive: Bool) -> UITheme(UILustre) {
+  let cls = case positive {
+    True -> "border-action-200 bg-action-50/45 shadow-sm"
+    False -> "border-border bg-surface-subtle/70"
+  }
+  lustre.styled("flex flex-col gap-4 rounded-card border p-6 sm:p-7 " <> cls)
+}
+
+/// Tema para container de calculadora de ROI/valor.
+pub fn calculator_card_theme() -> UITheme(UILustre) {
+  lustre.styled(
+    "grid grid-cols-1 lg:grid-cols-12 gap-6 rounded-card border "
+    <> "border-border bg-surface p-6 sm:p-8 shadow-sm",
+  )
+}
+
 /// Tema para card de plano na tabela de precos.
 pub fn pricing_card_theme(featured: Bool) -> UITheme(UILustre) {
   let surface_cls = case featured {
@@ -82,6 +108,9 @@ pub fn badge_theme(variant: UIVariant) -> UITheme(UILustre) {
   let cls = case variant {
     VariantPrimary -> "bg-action-50 text-action-ink border-action-200"
     VariantSecondary -> "bg-brand-50 text-brand-ink border-brand-200"
+    theme.VariantWarning -> "bg-warn-50 text-warn-ink border-warn-200"
+    theme.VariantError -> "bg-danger-50 text-danger-ink border-danger-200"
+    theme.VariantInfo -> "bg-info-50 text-info-ink border-info-200"
     _ -> "bg-surface-subtle text-ink-muted border-border"
   }
   lustre.styled(
@@ -109,18 +138,40 @@ pub fn cta_banner_theme() -> UITheme(UILustre) {
   )
 }
 
+/// Tema para aviso preliminar em paginas juridicas.
+pub fn legal_notice_theme() -> UITheme(UILustre) {
+  lustre.styled(
+    "rounded-card border border-warn-200 bg-warn-50 px-5 py-4 "
+    <> "text-xs sm:text-sm text-warn-ink leading-relaxed",
+  )
+}
+
+/// Tema para banner discreto de aviso de cookies/armazenamento local.
+pub fn cookie_bar_theme() -> UITheme(UILustre) {
+  lustre.styled(
+    "fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-4xl rounded-card "
+    <> "border border-border bg-surface/95 backdrop-blur-md p-4 shadow-xl",
+  )
+}
+
 /// Tema para rodape institucional.
 pub fn footer_theme() -> UITheme(UILustre) {
   lustre.styled("w-full border-t border-border bg-surface text-ink-muted")
 }
 
-/// Tema de fundo alternado por secao.
-pub fn surface_band_theme(tone: String) -> UITheme(UILustre) {
+/// Tema de fundo alternado tipado por secao.
+pub fn surface_band_theme(tone: SectionTone) -> UITheme(UILustre) {
   case tone {
-    "surface" ->
+    CanvasTone -> lustre.styled("w-full bg-canvas text-ink")
+    SurfaceTone ->
       lustre.styled("w-full bg-surface text-ink border-y border-border")
-    "anchor" -> lustre.styled("w-full bg-anchor-950 text-anchor-ink")
-    _ -> lustre.styled("w-full bg-canvas text-ink")
+    SubtleTone ->
+      lustre.styled("w-full bg-surface-subtle text-ink border-y border-border")
+    BrandTintTone ->
+      lustre.styled(
+        "w-full bg-brand-50/60 text-ink border-y border-brand-200/60",
+      )
+    AnchorTone -> lustre.styled("w-full bg-anchor-900 text-anchor-ink")
   }
 }
 
@@ -129,31 +180,34 @@ fn cta_design(
   appearance: UIAppearance,
   state: UIState,
 ) -> List(UILustre) {
-  let state_cls = case state {
-    StateDisabled -> "opacity-45 pointer-events-none"
-    _ -> "active:scale-[0.98]"
-  }
-  let color_cls = case variant, appearance {
+  let base = case variant, appearance {
     VariantPrimary, AppearanceFilled ->
-      "bg-action-700 text-anchor-ink hover:bg-action-600 shadow-sm"
+      "bg-action-700 hover:bg-action-600 text-anchor-ink shadow-xs"
     VariantSecondary, AppearanceFilled ->
-      "bg-brand-600 text-anchor-ink hover:bg-brand-700 shadow-sm"
+      "bg-brand-600 hover:bg-brand-700 text-anchor-ink shadow-xs"
+    VariantPrimary, AppearanceLight ->
+      "bg-action-50 hover:bg-action-100 text-action-ink border "
+      <> "border-action-200"
     VariantSecondary, AppearanceLight ->
-      "bg-brand-50 text-brand-ink border border-brand-200 hover:bg-brand-100"
+      "bg-brand-50 hover:bg-brand-100 text-brand-ink border border-brand-200"
     _, AppearanceOutline ->
-      "bg-surface text-ink border border-border hover:bg-surface-subtle"
-    _, AppearanceGhost ->
-      "bg-transparent text-ink-muted hover:bg-surface-subtle hover:text-ink"
-    _, _ -> "bg-anchor-900 text-anchor-ink hover:bg-anchor-950 shadow-sm"
+      "bg-surface hover:bg-surface-subtle text-ink border border-border"
+    _, AppearanceGhost -> "hover:bg-surface-subtle text-ink"
+    _, _ -> "bg-anchor-900 hover:bg-anchor-950 text-anchor-ink"
   }
-  [Class(color_cls), Class(state_cls)]
+  case state {
+    StateDisabled -> [Class(base <> " opacity-50 pointer-events-none")]
+    _ -> [Class(base)]
+  }
 }
 
 fn cta_size(size: UISize) -> List(UILustre) {
   case size {
-    theme.SizeXl -> [Class("min-h-13 px-7 text-base")]
-    theme.SizeLg -> [Class("min-h-12 px-6 text-sm sm:text-base")]
-    theme.SizeMd -> [Class("min-h-10 px-4 text-sm")]
-    _ -> [Class("min-h-9 px-3.5 text-xs")]
+    theme.SizeXxs | theme.SizeXs -> [Class("min-h-8 px-3 text-xs")]
+    theme.SizeSm -> [Class("min-h-9 px-3.5 text-sm")]
+    theme.SizeLg | theme.SizeXl | theme.SizeXxl -> [
+      Class("min-h-12 px-6 text-base"),
+    ]
+    theme.SizeMd -> [Class("min-h-11 px-5 text-sm")]
   }
 }

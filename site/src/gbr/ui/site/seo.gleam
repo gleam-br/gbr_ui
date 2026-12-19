@@ -1,8 +1,13 @@
-//// GBR: UI Site SEO — Meta tags OpenGraph e JSON-LD SoftwareApplication.
+//// GBR: UI Site SEO — Meta tags OpenGraph e JSON-LD Schema.org seguro.
+
+import gleam/list
+import gleam/string
 
 import lustre/attribute as attr
 import lustre/element.{type Element, text}
 import lustre/element/html as h
+
+import gbr/ui/site/faq.{type FaqItem}
 
 /// Metadados canonicos da pagina para SEO e compartilhamento social.
 pub type PageMeta {
@@ -20,9 +25,34 @@ pub type SoftwareOfferMeta {
     name: String,
     description: String,
     category: String,
+    operating_system: String,
     url: String,
-    price_brl: String,
+    price: String,
+    currency: String,
   )
+}
+
+/// Metadados institucionais para rich snippet `Organization`.
+pub type OrganizationMeta {
+  OrganizationMeta(
+    name: String,
+    url: String,
+    logo_url: String,
+    description: String,
+    email: String,
+    telephone: String,
+    locality: String,
+  )
+}
+
+/// Escapa caracteres especiais para embutir strings com seguranca em JSON.
+pub fn escape_json(raw: String) -> String {
+  raw
+  |> string.replace("\\", "\\\\")
+  |> string.replace("\"", "\\\"")
+  |> string.replace("\r", "\\r")
+  |> string.replace("\n", "\\n")
+  |> string.replace("\t", "\\t")
 }
 
 /// Emite tags `<title>`, `<meta description>`, canonical e OpenGraph.
@@ -56,25 +86,66 @@ pub fn json_ld_software_app(offer: SoftwareOfferMeta) -> Element(msg) {
   let payload =
     "{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\","
     <> "\"name\":\""
-    <> offer.name
+    <> escape_json(offer.name)
     <> "\",\"description\":\""
-    <> offer.description
+    <> escape_json(offer.description)
     <> "\",\"applicationCategory\":\""
-    <> offer.category
-    <> "\",\"operatingSystem\":\"Web, PWA\",\"url\":\""
-    <> offer.url
+    <> escape_json(offer.category)
+    <> "\",\"operatingSystem\":\""
+    <> escape_json(offer.operating_system)
+    <> "\",\"url\":\""
+    <> escape_json(offer.url)
     <> "\",\"offers\":{\"@type\":\"Offer\",\"price\":\""
-    <> offer.price_brl
-    <> "\",\"priceCurrency\":\"BRL\"}}"
-
+    <> escape_json(offer.price)
+    <> "\",\"priceCurrency\":\""
+    <> escape_json(offer.currency)
+    <> "\"}}"
   h.script([attr.type_("application/ld+json")], payload)
 }
 
-/// Atalho para texto de preview de JSON-LD em testes ou SSR.
-pub fn script_text(node: Element(msg)) -> Element(msg) {
-  ui_wrap(node)
+/// Gera `<script type="application/ld+json">` de `Organization`.
+pub fn json_ld_organization(org: OrganizationMeta) -> Element(msg) {
+  let payload =
+    "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\","
+    <> "\"name\":\""
+    <> escape_json(org.name)
+    <> "\",\"url\":\""
+    <> escape_json(org.url)
+    <> "\",\"logo\":\""
+    <> escape_json(org.logo_url)
+    <> "\",\"description\":\""
+    <> escape_json(org.description)
+    <> "\",\"email\":\""
+    <> escape_json(org.email)
+    <> "\",\"telephone\":\""
+    <> escape_json(org.telephone)
+    <> "\",\"address\":{\"@type\":\"PostalAddress\",\"addressLocality\":\""
+    <> escape_json(org.locality)
+    <> "\"}}"
+  h.script([attr.type_("application/ld+json")], payload)
 }
 
-fn ui_wrap(node: Element(msg)) -> Element(msg) {
+/// Gera `<script type="application/ld+json">` de `FAQPage`.
+pub fn json_ld_faq_page(items: List(FaqItem)) -> Element(msg) {
+  let entries =
+    items
+    |> list.map(fn(item) {
+      "{\"@type\":\"Question\",\"name\":\""
+      <> escape_json(item.question)
+      <> "\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\""
+      <> escape_json(item.answer)
+      <> "\"}}"
+    })
+    |> string.join(",")
+  let payload =
+    "{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\","
+    <> "\"mainEntity\":["
+    <> entries
+    <> "]}"
+  h.script([attr.type_("application/ld+json")], payload)
+}
+
+/// Atalho para preview de JSON-LD em testes ou SSR.
+pub fn script_text(node: Element(msg)) -> Element(msg) {
   h.div([], [node, text("")])
 }

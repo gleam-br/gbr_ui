@@ -15,7 +15,7 @@ import gbr/ui/pdv/recipe
 import gbr/ui/pdv/status.{type StatusTone}
 import gbr/ui/theme.{type UIAppearance, type UIVariant}
 
-/// Cartao de superficie padrao (borda sutil + padding).
+/// Cartão de superficie padrao (borda sutil + padding).
 pub fn card(
   attrs: List(Attribute(msg)),
   children: List(Element(msg)),
@@ -23,7 +23,7 @@ pub fn card(
   ui.section(recipe.surface_theme(False, True), attrs, children)
 }
 
-/// Cartao sem padding interno (ideal para tabelas e listas).
+/// Cartão sem padding interno (ideal para tabelas e listas).
 pub fn surface_flush(
   attrs: List(Attribute(msg)),
   children: List(Element(msg)),
@@ -110,7 +110,7 @@ pub fn view_heading(h: SectionHeading(msg)) -> Element(msg) {
   ])
 }
 
-/// Cartao KPI pipeavel com alinhamento tabular.
+/// Cartão KPI pipeavel com alinhamento tabular.
 pub opaque type KpiTile {
   KpiTile(label: String, val: String, sub: Option(String), accent: UIVariant)
 }
@@ -154,7 +154,7 @@ pub fn view_kpi(k: KpiTile) -> Element(msg) {
   ])
 }
 
-/// Cartao de estado vazio pipeavel.
+/// Cartão de estado vazio pipeavel.
 pub opaque type EmptyState(msg) {
   EmptyState(
     icon: Element(msg),

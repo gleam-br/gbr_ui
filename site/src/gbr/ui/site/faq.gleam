@@ -2,12 +2,14 @@
 
 import gleam/list
 
+import lustre/attribute as attr
 import lustre/element.{type Element, text}
 
 import gbr/ui/headless/disclosure
 import gbr/ui/lustre as ui
 import gbr/ui/media/lucide
 import gbr/ui/site/features
+import gbr/ui/site/i18n.{type SiteLabels}
 
 /// Item de pergunta e resposta.
 pub type FaqItem {
@@ -20,16 +22,26 @@ pub fn faq_section(
   heading: String,
   subtitle: String,
   items: List(FaqItem),
+  labels: SiteLabels,
 ) -> Element(msg) {
+  let intro =
+    features.section_intro(heading)
+    |> features.with_intro_eyebrow(eyebrow)
+    |> features.with_intro_subtitle(subtitle)
+    |> features.view_intro()
   ui.div(ui.styled("max-w-3xl mx-auto w-full"), [], [
-    features.section_intro(eyebrow, heading, subtitle),
-    faq_list(items),
+    intro,
+    faq_list(items, labels),
   ])
 }
 
 /// Lista de acordeoes nativos `<details>/<summary>`.
-pub fn faq_list(items: List(FaqItem)) -> Element(msg) {
-  ui.div(ui.styled("flex flex-col gap-3"), [], list.map(items, render_item))
+pub fn faq_list(items: List(FaqItem), labels: SiteLabels) -> Element(msg) {
+  ui.div(
+    ui.styled("flex flex-col gap-3"),
+    [attr.attribute("aria-label", labels.faq_list_aria)],
+    list.map(items, render_item),
+  )
 }
 
 fn render_item(item: FaqItem) -> Element(msg) {
@@ -49,7 +61,15 @@ fn render_item(item: FaqItem) -> Element(msg) {
   |> disclosure.with_panel_theme(fn(_) {
     ui.styled("px-5 pb-4 text-sm text-ink-muted leading-relaxed")
   })
-  |> disclosure.view([], [], [text(item.question), lucide.chevron_down(18)], [
-    text(item.answer),
-  ])
+  |> disclosure.view(
+    [],
+    [],
+    [
+      text(item.question),
+      ui.span(ui.styled("shrink-0 text-ink-muted"), [], [
+        lucide.chevron_down(18),
+      ]),
+    ],
+    [text(item.answer)],
+  )
 }

@@ -1,14 +1,16 @@
-//// GBR: UI Site Pricing — Planos, toggle de ciclo e tabela comparativa.
+//// GBR: UI Site Pricing — Planos, toggle, comparativo e calculadora de valor.
 
 import gleam/list
+import gleam/option.{type Option, None, Some}
 
 import lustre/element.{type Element, text}
 import lustre/event
 
 import gbr/ui/data/table
-import gbr/ui/headless/button
 import gbr/ui/headless/switch
 import gbr/ui/lustre as ui
+import gbr/ui/site/action.{type SiteAction}
+import gbr/ui/site/i18n.{type SiteLabels}
 import gbr/ui/site/icons
 import gbr/ui/site/recipe
 import gbr/ui/theme
@@ -19,24 +21,84 @@ pub type BillingCycle {
   Annual
 }
 
-/// Descritor de um plano de venda direta.
-pub type PlanTier(msg) {
-  PlanTier(
-    name: String,
-    tagline: String,
-    price_label: String,
-    period_label: String,
-    features: List(String),
-    cta_label: String,
-    featured: Bool,
-    featured_badge: String,
-    on_select: msg,
-  )
+/// Celula tipada da matriz comparativa (zero magic strings).
+pub type ComparisonCell {
+  CellIncluded
+  CellExcluded
+  CellText(String)
 }
 
 /// Linha da matriz comparativa de recursos.
 pub type ComparisonRow {
-  ComparisonRow(feature: String, values: List(String))
+  ComparisonRow(feature: String, cells: List(ComparisonCell))
+}
+
+/// Descritor pipeavel de um plano de venda direta.
+pub opaque type PlanTier(msg) {
+  PlanTier(
+    id: String,
+    name: String,
+    tagline: String,
+    price_label: String,
+    period_label: String,
+    savings_note: Option(String),
+    secondary_note: Option(String),
+    features: List(String),
+    cta: SiteAction(msg),
+    featured: Bool,
+    featured_badge: String,
+  )
+}
+
+pub fn plan(
+  id: String,
+  name: String,
+  price_label: String,
+  cta: SiteAction(msg),
+) -> PlanTier(msg) {
+  PlanTier(
+    id: id,
+    name: name,
+    tagline: "",
+    price_label: price_label,
+    period_label: "",
+    savings_note: None,
+    secondary_note: None,
+    features: [],
+    cta: cta,
+    featured: False,
+    featured_badge: "",
+  )
+}
+
+pub fn with_plan_tagline(p: PlanTier(msg), tagline: String) -> PlanTier(msg) {
+  PlanTier(..p, tagline: tagline)
+}
+
+pub fn with_plan_period(p: PlanTier(msg), period: String) -> PlanTier(msg) {
+  PlanTier(..p, period_label: period)
+}
+
+pub fn with_plan_note(p: PlanTier(msg), note: String) -> PlanTier(msg) {
+  PlanTier(..p, savings_note: Some(note))
+}
+
+pub fn with_plan_secondary_note(
+  p: PlanTier(msg),
+  note: String,
+) -> PlanTier(msg) {
+  PlanTier(..p, secondary_note: Some(note))
+}
+
+pub fn with_plan_features(
+  p: PlanTier(msg),
+  features: List(String),
+) -> PlanTier(msg) {
+  PlanTier(..p, features: features)
+}
+
+pub fn with_plan_featured(p: PlanTier(msg), badge: String) -> PlanTier(msg) {
+  PlanTier(..p, featured: True, featured_badge: badge)
 }
 
 /// Toggle acessivel Mensal vs. Anual sobre `gbr/ui/headless/switch`.
@@ -76,27 +138,36 @@ pub fn pricing_grid(plans: List(PlanTier(msg))) -> Element(msg) {
 }
 
 /// Card individual de plano com destaque opcional para recomendacao.
-pub fn pricing_card(plan: PlanTier(msg)) -> Element(msg) {
-  let badge_el = case plan.featured {
+pub fn pricing_card(p: PlanTier(msg)) -> Element(msg) {
+  let badge_el = case p.featured {
     False -> element.none()
     True ->
       ui.div(ui.styled("self-start"), [], [
         ui.span(recipe.badge_theme(theme.VariantSecondary), [], [
-          text(plan.featured_badge),
+          text(p.featured_badge),
         ]),
       ])
   }
-  ui.article(recipe.pricing_card_theme(plan.featured), [], [
+  let sec_note = case p.secondary_note {
+    None -> element.none()
+    Some(n) ->
+      ui.p(ui.styled("text-xs text-ink-muted text-center pt-1"), [], [text(n)])
+  }
+  ui.article(recipe.pricing_card_theme(p.featured), [], [
     badge_el,
-    render_plan_header(plan),
-    render_plan_price(plan),
-    render_plan_features(plan.features),
-    render_plan_cta(plan),
+    render_plan_header(p),
+    render_plan_price(p),
+    render_plan_features(p.features),
+    ui.div(ui.styled("mt-auto pt-2 flex flex-col gap-1"), [], [
+      render_plan_cta(p),
+      sec_note,
+    ]),
   ])
 }
 
-/// Matriz comparativa ordenada sobre `gbr/ui/data/table`.
+/// Matriz comparativa ordenada e internacionalizada sobre `gbr/ui/data/table`.
 pub fn comparison_table(
+  labels: SiteLabels,
   plan_names: List(String),
   rows: List(ComparisonRow),
 ) -> Element(msg) {
@@ -108,10 +179,10 @@ pub fn comparison_table(
       foot: theme.new(),
       head_row: theme.new(),
       data_row: ui.styled("hover:bg-surface-subtle/50"),
-      head_cell: ui.styled("px-4 py-3 font-bold text-ink"),
+      head_cell: ui.styled("px-4 py-3 font-bold text-ink whitespace-nowrap"),
       data_cell: ui.styled("px-4 py-3 text-ink-muted tabular-nums"),
     )
-  let cols = ["Recurso", ..plan_names]
+  let cols = [labels.comparison_feature_col, ..plan_names]
   let tbl =
     table.view(
       themes,
@@ -119,12 +190,23 @@ pub fn comparison_table(
       cols,
       rows,
       text,
-      fn(col, row) { render_cell_value(col, cols, row) },
+      fn(col, row) { render_cell_value(labels, col, cols, row) },
       [],
     )
   let wrap_cls =
     "mt-12 overflow-x-auto rounded-card border border-border bg-surface"
   ui.div(ui.styled(wrap_cls), [], [tbl])
+}
+
+/// Container estrutural para calculadoras interativas de ROI/economia.
+pub fn value_calculator_card(
+  controls_slot: Element(msg),
+  result_slot: Element(msg),
+) -> Element(msg) {
+  ui.div(recipe.calculator_card_theme(), [], [
+    ui.div(ui.styled("lg:col-span-7 flex flex-col gap-5"), [], [controls_slot]),
+    ui.div(ui.styled("lg:col-span-5 flex flex-col"), [], [result_slot]),
+  ])
 }
 
 fn render_cycle_switch(is_annual: Bool, on_toggle: msg) -> Element(msg) {
@@ -154,21 +236,27 @@ fn render_cycle_switch(is_annual: Bool, on_toggle: msg) -> Element(msg) {
   |> switch.view([event.on_click(on_toggle)], [])
 }
 
-fn render_plan_header(plan: PlanTier(msg)) -> Element(msg) {
+fn render_plan_header(p: PlanTier(msg)) -> Element(msg) {
   ui.div(ui.styled("flex flex-col gap-1"), [], [
-    ui.h3(ui.styled("text-xl font-extrabold text-ink"), [], [text(plan.name)]),
-    ui.p(ui.styled("text-sm text-ink-muted"), [], [text(plan.tagline)]),
+    ui.h3(ui.styled("text-xl font-extrabold text-ink"), [], [text(p.name)]),
+    ui.p(ui.styled("text-sm text-ink-muted"), [], [text(p.tagline)]),
   ])
 }
 
-fn render_plan_price(plan: PlanTier(msg)) -> Element(msg) {
-  ui.div(ui.styled("flex items-baseline gap-1"), [], [
-    ui.span(ui.styled("text-4xl font-black text-ink tabular-nums"), [], [
-      text(plan.price_label),
+fn render_plan_price(p: PlanTier(msg)) -> Element(msg) {
+  let note_el = case p.savings_note {
+    None -> element.none()
+    Some(n) ->
+      ui.span(ui.styled("text-xs font-semibold text-action-ink"), [], [text(n)])
+  }
+  ui.div(ui.styled("flex flex-col gap-1"), [], [
+    ui.div(ui.styled("flex items-baseline gap-1"), [], [
+      ui.span(ui.styled("text-4xl font-black text-ink tabular-nums"), [], [
+        text(p.price_label),
+      ]),
+      ui.span(ui.styled("text-sm text-ink-muted"), [], [text(p.period_label)]),
     ]),
-    ui.span(ui.styled("text-sm text-ink-muted"), [], [
-      text(plan.period_label),
-    ]),
+    note_el,
   ])
 }
 
@@ -177,38 +265,53 @@ fn render_plan_features(items: List(String)) -> Element(msg) {
     ui.styled("flex flex-col gap-2.5 text-sm text-ink"),
     [],
     list.map(items, fn(feat) {
-      ui.li(ui.styled("flex items-center gap-2"), [], [
-        icons.check_included(16),
+      ui.li(ui.styled("flex items-start gap-2"), [], [
+        ui.span(ui.styled("text-action-ink shrink-0 mt-0.5"), [], [
+          icons.check_included(16),
+        ]),
         text(feat),
       ])
     }),
   )
 }
 
-fn render_plan_cta(plan: PlanTier(msg)) -> Element(msg) {
-  let #(variant, appearance) = case plan.featured {
+fn render_plan_cta(p: PlanTier(msg)) -> Element(msg) {
+  let #(variant, appearance) = case p.featured {
     True -> #(theme.VariantPrimary, theme.AppearanceFilled)
     False -> #(theme.VariantDefault, theme.AppearanceOutline)
   }
-  button.normal()
-  |> button.with_theme(fn(_) {
-    recipe.cta_button_theme(variant, appearance, theme.SizeLg, theme.StateIdle)
-    |> theme.append_tokens([ui.Class("w-full mt-auto")])
-  })
-  |> button.view([event.on_click(plan.on_select)], [text(plan.cta_label)])
+  action.cta(p.cta)
+  |> action.variant(variant)
+  |> action.appearance(appearance)
+  |> action.size(theme.SizeLg)
+  |> action.full_width(True)
+  |> action.view([])
 }
 
 fn render_cell_value(
+  labels: SiteLabels,
   col: String,
   cols: List(String),
   row: ComparisonRow,
 ) -> Element(msg) {
-  case col == "Recurso" {
+  case col == labels.comparison_feature_col {
     True ->
       ui.strong(ui.styled("text-ink font-medium"), [], [text(row.feature)])
     False -> {
       let idx = find_index(cols, col, 0) - 1
-      text(pick_at(row.values, idx, "-"))
+      case pick_cell(row.cells, idx) {
+        CellIncluded ->
+          ui.span(ui.styled("inline-flex items-center text-action-ink"), [], [
+            icons.check(16),
+            ui.span(ui.styled("sr-only"), [], [text(labels.included_sr)]),
+          ])
+        CellExcluded ->
+          ui.span(ui.styled("inline-flex items-center text-ink-muted/60"), [], [
+            icons.minus(16),
+            ui.span(ui.styled("sr-only"), [], [text(labels.excluded_sr)]),
+          ])
+        CellText(val) -> text(val)
+      }
     }
   }
 }
@@ -224,10 +327,10 @@ fn find_index(items: List(String), target: String, idx: Int) -> Int {
   }
 }
 
-fn pick_at(items: List(String), target: Int, fallback: String) -> String {
+fn pick_cell(items: List(ComparisonCell), target: Int) -> ComparisonCell {
   case items, target {
     [head, ..], 0 -> head
-    [_, ..tail], n if n > 0 -> pick_at(tail, n - 1, fallback)
-    _, _ -> fallback
+    [_, ..tail], n if n > 0 -> pick_cell(tail, n - 1)
+    _, _ -> CellText("-")
   }
 }

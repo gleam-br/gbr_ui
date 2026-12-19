@@ -1,5 +1,5 @@
 name = "gbr_ui_site"
-version = "1.0.0"
+version = "2.0.0"
 description = "Gleam-BR: White-label institutional & SaaS direct-sales UI kit"
 
 licences = ["Apache-2.0"]

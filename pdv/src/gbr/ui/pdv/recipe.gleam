@@ -76,7 +76,7 @@ pub fn input_theme(has_error: Bool, size: UISize) -> UITheme(UILustre) {
   |> theme.with_size(Some(size))
 }
 
-/// Tema CVA para superficies de cartao (`surface` + borda semantica).
+/// Tema CVA para superficies de cartão (`surface` + borda semantica).
 pub fn surface_theme(elevated: Bool, padded: Bool) -> UITheme(UILustre) {
   theme.from_recipe(
     lustre.recipe_tokens([
