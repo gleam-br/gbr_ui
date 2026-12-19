@@ -42,6 +42,8 @@ pub fn pdv_controls_and_kbd_render_accessible_markup_test() {
   string.contains(btn_html, "disabled") |> should.be_true()
   string.contains(btn_html, "bg-action-700") |> should.be_true()
   string.contains(btn_html, "<kbd") |> should.be_true()
+  string.contains(btn_html, "aria-hidden=\"true\"") |> should.be_true()
+  string.contains(btn_html, "aria-keyshortcuts=\"F2\"") |> should.be_true()
   string.contains(btn_html, "F2") |> should.be_true()
 
   let field_html =

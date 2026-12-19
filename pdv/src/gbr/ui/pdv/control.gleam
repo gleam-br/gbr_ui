@@ -19,9 +19,12 @@ import gbr/ui/pdv/i18n.{type PdvLabels}
 import gbr/ui/pdv/recipe
 import gbr/ui/theme.{type UIAppearance, type UISize, type UIVariant}
 
-/// Dica visual de atalho de teclado (`<kbd>`), oculta em touch (`<md`).
+/// Dica visual de atalho de teclado (`<kbd>`), oculta em touch (`<md`)
+/// e da arvore de acessibilidade (`aria-hidden="true"`).
 pub fn kbd(key: String) -> Element(msg) {
-  ui.kbd(recipe.kbd_theme(), [], [text(key)])
+  ui.kbd(recipe.kbd_theme(), [attr.attribute("aria-hidden", "true")], [
+    text(key),
+  ])
 }
 
 /// Divisor horizontal semantico.
@@ -85,15 +88,18 @@ pub fn view_button(
     True -> theme.StateDisabled
     False -> theme.StateIdle
   }
-  let content = case b.shortcut {
-    None -> b.children
-    Some(key) -> list.append(b.children, [kbd(key)])
+  let #(btn_attrs, content) = case b.shortcut {
+    None -> #(attrs, b.children)
+    Some(key) -> #(
+      [attr.attribute("aria-keyshortcuts", key), ..attrs],
+      list.append(b.children, [kbd(key)]),
+    )
   }
   core_button.normal()
   |> core_button.with_theme(fn(_) {
     recipe.button_theme(b.variant, b.appearance, b.size, state)
   })
-  |> core_button.view(attrs, content)
+  |> core_button.view(btn_attrs, content)
 }
 
 /// Configuracao pipeavel de chip interativo (`aria-pressed`).
