@@ -3,17 +3,17 @@
 //// Separa explicitamente:
 //// - `Style`: intencao semantica pura (dados comparaveis, sem closures).
 //// - `Recipe(token)`: mapa CVA estatico e reutilizavel entre renders.
-//// - `UITheme(token)`: composicao de `Style` + `Recipe(token)` avaliada
-////   deterministicamente pelo `engine`.
+//// - `overrides`: tokens locais com precedencia maxima sobre `design`.
+//// - `UITheme(token)`: composicao de `Style` + `Recipe(token)` + `overrides`.
 
 import gleam/list
 import gleam/option.{type Option, None, Some}
 
 import gbr/ui/theme/internal/engine
 
-/// Tema composto por intencao semantica (`Style`) e receita (`Recipe`).
+/// Tema composto por intencao (`Style`), receita (`Recipe`) e `overrides`.
 pub opaque type UITheme(token) {
-  UITheme(style: Style, recipe: Recipe(token))
+  UITheme(style: Style, recipe: Recipe(token), overrides: List(token))
 }
 
 /// Intencao semantica pura (comparavel, testavel, zero closures).
@@ -33,7 +33,7 @@ pub type Style {
 /// Receita CVA estatica que traduz dimensoes do vocabulario em tokens.
 pub opaque type Recipe(token) {
   Recipe(
-    base: fn() -> List(token),
+    base: List(token),
     size: fn(UISize) -> List(token),
     shape: fn(UIShape) -> List(token),
     stacking: fn(UIStacking) -> List(token),
@@ -172,7 +172,7 @@ pub fn style_default() -> Style {
 /// Cria uma receita CVA vazia.
 pub fn recipe_new() -> Recipe(token) {
   Recipe(
-    base: fn() { [] },
+    base: [],
     design: fn(_v, _a, _s) { [] },
     stacking: fn(_st) { [] },
     elevation: fn(_el) { [] },
@@ -184,12 +184,12 @@ pub fn recipe_new() -> Recipe(token) {
 
 /// Cria um tema neutro com receita vazia.
 pub fn new() -> UITheme(token) {
-  UITheme(style: style_default(), recipe: recipe_new())
+  UITheme(style: style_default(), recipe: recipe_new(), overrides: [])
 }
 
 /// Cria um tema aplicando uma receita reutilizavel sobre o estilo padrao.
 pub fn from_recipe(recipe: Recipe(token)) -> UITheme(token) {
-  UITheme(style: style_default(), recipe:)
+  UITheme(style: style_default(), recipe:, overrides: [])
 }
 
 /// Cria um tema a partir de estilo e receita explicitos.
@@ -197,7 +197,7 @@ pub fn from_style_recipe(
   style: Style,
   recipe: Recipe(token),
 ) -> UITheme(token) {
-  UITheme(style:, recipe:)
+  UITheme(style:, recipe:, overrides: [])
 }
 
 // --- Leitura & Avaliacao ----------------------------------------------------
@@ -214,6 +214,12 @@ pub fn recipe(theme: UITheme(token)) -> Recipe(token) {
   recipe
 }
 
+/// Retorna os tokens finais de override do tema.
+pub fn overrides(theme: UITheme(token)) -> List(token) {
+  let UITheme(overrides:, ..) = theme
+  overrides
+}
+
 /// Aplica o tema a um construtor de elemento visual generico.
 pub fn view(
   apply theme: UITheme(token),
@@ -224,7 +230,7 @@ pub fn view(
 
 /// Avalia o tema em tokens ordenados segundo a precedencia do `engine`.
 pub fn paint(theme: UITheme(token)) -> List(token) {
-  let UITheme(style:, recipe:) = theme
+  let UITheme(style:, recipe:, overrides:) = theme
   let Style(
     variant:,
     appearance:,
@@ -245,22 +251,25 @@ pub fn paint(theme: UITheme(token)) -> List(token) {
     design: design_fn,
   ) = recipe
 
-  engine.new(base())
+  engine.new(base)
   |> engine.with_design(design_fn(variant, appearance, state))
   |> engine.with_size(resolve_option(size, size_fn))
   |> engine.with_shape(resolve_option(shape, shape_fn))
   |> engine.with_stacking(resolve_option(stacking, stack_fn))
   |> engine.with_elevation(resolve_option(elevation, elev_fn))
   |> engine.with_positioning(resolve_option(layout, layout_fn))
+  |> engine.with_overrides(overrides)
   |> engine.resolve()
 }
 
 // --- Mutadores de Style -----------------------------------------------------
 
+/// Substitui o `Style` semantico preservando receita e overrides.
 pub fn with_style(theme: UITheme(token), style: Style) -> UITheme(token) {
   UITheme(..theme, style:)
 }
 
+/// Define a variante semantica.
 pub fn with_variant(
   theme: UITheme(token),
   variant variant: UIVariant,
@@ -268,6 +277,7 @@ pub fn with_variant(
   UITheme(..theme, style: Style(..theme.style, variant:))
 }
 
+/// Define a aparencia visual.
 pub fn with_appearance(
   theme: UITheme(token),
   appearance appearance: UIAppearance,
@@ -275,6 +285,7 @@ pub fn with_appearance(
   UITheme(..theme, style: Style(..theme.style, appearance:))
 }
 
+/// Define o estado interativo.
 pub fn with_state(
   theme: UITheme(token),
   state state: UIState,
@@ -282,6 +293,7 @@ pub fn with_state(
   UITheme(..theme, style: Style(..theme.style, state:))
 }
 
+/// Define variante, aparencia e estado em uma chamada.
 pub fn with_design(
   theme: UITheme(token),
   variant variant: UIVariant,
@@ -291,6 +303,7 @@ pub fn with_design(
   UITheme(..theme, style: Style(..theme.style, variant:, appearance:, state:))
 }
 
+/// Define o tamanho semantico.
 pub fn with_size(
   theme: UITheme(token),
   size size: Option(UISize),
@@ -298,6 +311,7 @@ pub fn with_size(
   UITheme(..theme, style: Style(..theme.style, size:))
 }
 
+/// Define o formato de superficie.
 pub fn with_shape(
   theme: UITheme(token),
   shape shape: Option(UIShape),
@@ -305,6 +319,7 @@ pub fn with_shape(
   UITheme(..theme, style: Style(..theme.style, shape:))
 }
 
+/// Define a elevacao fisica.
 pub fn with_elevation(
   theme: UITheme(token),
   elevation: Option(UIElevation),
@@ -312,6 +327,7 @@ pub fn with_elevation(
   UITheme(..theme, style: Style(..theme.style, elevation:))
 }
 
+/// Define o empilhamento no eixo Z.
 pub fn with_stacking(
   theme: UITheme(token),
   stacking stacking: Option(UIStacking),
@@ -319,6 +335,7 @@ pub fn with_stacking(
   UITheme(..theme, style: Style(..theme.style, stacking:))
 }
 
+/// Define o posicionamento no layout.
 pub fn with_layout(
   theme: UITheme(token),
   layout layout: Option(UILayout),
@@ -326,6 +343,7 @@ pub fn with_layout(
   UITheme(..theme, style: Style(..theme.style, layout:))
 }
 
+/// Define tamanho padrao apenas quando ausente.
 pub fn with_size_default(
   theme: UITheme(token),
   size: UISize,
@@ -334,6 +352,7 @@ pub fn with_size_default(
   UITheme(..theme, style: Style(..theme.style, size: Some(resolved)))
 }
 
+/// Define formato padrao apenas quando ausente.
 pub fn with_shape_default(
   theme: UITheme(token),
   shape: UIShape,
@@ -342,6 +361,7 @@ pub fn with_shape_default(
   UITheme(..theme, style: Style(..theme.style, shape: Some(resolved)))
 }
 
+/// Define elevacao padrao apenas quando ausente.
 pub fn with_elevation_default(
   theme: UITheme(token),
   elevation: UIElevation,
@@ -350,6 +370,7 @@ pub fn with_elevation_default(
   UITheme(..theme, style: Style(..theme.style, elevation: Some(resolved)))
 }
 
+/// Define empilhamento padrao apenas quando ausente.
 pub fn with_stacking_default(
   theme: UITheme(token),
   stacking: UIStacking,
@@ -360,13 +381,23 @@ pub fn with_stacking_default(
 
 // --- Mutadores e Composicao de Recipe ---------------------------------------
 
-pub fn recipe_base(
+/// Define a lista base da receita diretamente (zero closure).
+pub fn recipe_with_base(
   recipe: Recipe(token),
-  base: fn() -> List(token),
+  base: List(token),
 ) -> Recipe(token) {
   Recipe(..recipe, base:)
 }
 
+/// Define a base da receita avaliando a funcao uma unica vez.
+pub fn recipe_base(
+  recipe: Recipe(token),
+  base: fn() -> List(token),
+) -> Recipe(token) {
+  Recipe(..recipe, base: base())
+}
+
+/// Define o mapeador de design (variante, aparencia, estado).
 pub fn recipe_design(
   recipe: Recipe(token),
   design: fn(UIVariant, UIAppearance, UIState) -> List(token),
@@ -374,6 +405,7 @@ pub fn recipe_design(
   Recipe(..recipe, design:)
 }
 
+/// Define o mapeador de tamanho.
 pub fn recipe_size(
   recipe: Recipe(token),
   size: fn(UISize) -> List(token),
@@ -381,6 +413,7 @@ pub fn recipe_size(
   Recipe(..recipe, size:)
 }
 
+/// Define o mapeador de formato.
 pub fn recipe_shape(
   recipe: Recipe(token),
   shape: fn(UIShape) -> List(token),
@@ -388,6 +421,7 @@ pub fn recipe_shape(
   Recipe(..recipe, shape:)
 }
 
+/// Define o mapeador de elevacao.
 pub fn recipe_elevation(
   recipe: Recipe(token),
   elevation: fn(UIElevation) -> List(token),
@@ -395,6 +429,7 @@ pub fn recipe_elevation(
   Recipe(..recipe, elevation:)
 }
 
+/// Define o mapeador de empilhamento Z.
 pub fn recipe_stacking(
   recipe: Recipe(token),
   stacking: fn(UIStacking) -> List(token),
@@ -402,6 +437,7 @@ pub fn recipe_stacking(
   Recipe(..recipe, stacking:)
 }
 
+/// Define o mapeador de layout.
 pub fn recipe_layout(
   recipe: Recipe(token),
   layout: fn(UILayout) -> List(token),
@@ -409,26 +445,36 @@ pub fn recipe_layout(
   Recipe(..recipe, layout:)
 }
 
-/// Anexa tokens ao final da base da receita sem sobrescrever tokens existentes.
+/// Anexa tokens diretamente a base da receita (sem closures aninhadas).
 pub fn recipe_append_base(
   recipe: Recipe(token),
   extra: List(token),
 ) -> Recipe(token) {
-  let prev = recipe.base
-  Recipe(..recipe, base: fn() { list.append(prev(), extra) })
+  Recipe(..recipe, base: list.append(recipe.base, extra))
 }
 
-/// Antecede tokens a base da receita preservando precedencia de tokens do
-/// chamador.
+/// Antecede tokens diretamente a base da receita (sem closures aninhadas).
 pub fn recipe_prepend_base(
   recipe: Recipe(token),
   prefix: List(token),
 ) -> Recipe(token) {
-  let prev = recipe.base
-  Recipe(..recipe, base: fn() { list.append(prefix, prev()) })
+  Recipe(..recipe, base: list.append(prefix, recipe.base))
 }
 
-/// Substitui a receita do tema preservando o `Style` atual.
+/// Combina duas receitas aditivamente em todos os 7 slots sem perda.
+pub fn recipe_merge(a: Recipe(token), b: Recipe(token)) -> Recipe(token) {
+  Recipe(
+    base: list.append(a.base, b.base),
+    size: fn(sz) { list.append(a.size(sz), b.size(sz)) },
+    shape: fn(sh) { list.append(a.shape(sh), b.shape(sh)) },
+    stacking: fn(st) { list.append(a.stacking(st), b.stacking(st)) },
+    elevation: fn(el) { list.append(a.elevation(el), b.elevation(el)) },
+    layout: fn(ly) { list.append(a.layout(ly), b.layout(ly)) },
+    design: fn(v, p, s) { list.append(a.design(v, p, s), b.design(v, p, s)) },
+  )
+}
+
+/// Substitui a receita do tema preservando o `Style` e `overrides` atuais.
 pub fn with_recipe(
   theme: UITheme(token),
   recipe: Recipe(token),
@@ -436,7 +482,15 @@ pub fn with_recipe(
   UITheme(..theme, recipe:)
 }
 
-/// Anexa tokens a base do tema sem destruir tokens anteriores.
+/// Mescla uma receita de extensao ao tema preservando mapeadores estruturais.
+pub fn merge_recipe(
+  theme: UITheme(token),
+  ext: Recipe(token),
+) -> UITheme(token) {
+  UITheme(..theme, recipe: recipe_merge(theme.recipe, ext))
+}
+
+/// Anexa tokens a base estrutural do tema sem destruir tokens anteriores.
 pub fn append_base(
   theme: UITheme(token),
   extra: List(token),
@@ -444,7 +498,7 @@ pub fn append_base(
   UITheme(..theme, recipe: recipe_append_base(theme.recipe, extra))
 }
 
-/// Antecede tokens estruturais a base do tema preservando overrides do usuario.
+/// Antecede tokens estruturais a base do tema.
 pub fn prepend_base(
   theme: UITheme(token),
   prefix: List(token),
@@ -452,53 +506,20 @@ pub fn prepend_base(
   UITheme(..theme, recipe: recipe_prepend_base(theme.recipe, prefix))
 }
 
-pub fn with_base_to_tokens(
+/// Substitui os tokens de override do tema (maior precedencia no `engine`).
+pub fn with_overrides(
   theme: UITheme(token),
-  base: fn() -> List(token),
+  overrides: List(token),
 ) -> UITheme(token) {
-  UITheme(..theme, recipe: Recipe(..theme.recipe, base:))
+  UITheme(..theme, overrides:)
 }
 
-pub fn with_design_to_tokens(
+/// Anexa tokens de override que sempre vencem `base`, `size` e `design`.
+pub fn append_tokens(
   theme: UITheme(token),
-  design: fn(UIVariant, UIAppearance, UIState) -> List(token),
+  extra: List(token),
 ) -> UITheme(token) {
-  UITheme(..theme, recipe: Recipe(..theme.recipe, design:))
-}
-
-pub fn with_stacking_to_tokens(
-  theme: UITheme(token),
-  stacking: fn(UIStacking) -> List(token),
-) -> UITheme(token) {
-  UITheme(..theme, recipe: Recipe(..theme.recipe, stacking:))
-}
-
-pub fn with_elevation_to_tokens(
-  theme: UITheme(token),
-  elevation: fn(UIElevation) -> List(token),
-) -> UITheme(token) {
-  UITheme(..theme, recipe: Recipe(..theme.recipe, elevation:))
-}
-
-pub fn with_size_to_tokens(
-  theme: UITheme(token),
-  size: fn(UISize) -> List(token),
-) -> UITheme(token) {
-  UITheme(..theme, recipe: Recipe(..theme.recipe, size:))
-}
-
-pub fn with_shape_to_tokens(
-  theme: UITheme(token),
-  shape: fn(UIShape) -> List(token),
-) -> UITheme(token) {
-  UITheme(..theme, recipe: Recipe(..theme.recipe, shape:))
-}
-
-pub fn with_layout_to_tokens(
-  theme: UITheme(token),
-  layout: fn(UILayout) -> List(token),
-) -> UITheme(token) {
-  UITheme(..theme, recipe: Recipe(..theme.recipe, layout:))
+  UITheme(..theme, overrides: list.append(theme.overrides, extra))
 }
 
 // --- Internal ---------------------------------------------------------------

@@ -1,16 +1,16 @@
 //// GBR: UI Theme Lustre — Conversor canonico `UITheme(UILustre) -> Element`.
 ////
-//// Unifica `Class` e `Classes` em uma unica passagem deterministica de
-//// deduplicacao e ordenacao de classes Tailwind, omitindo `class=""` vazio.
+//// Unifica `Class` e `Classes` em uma unica passagem O(1)/token de merge e
+//// ordenacao de classes Tailwind, omitindo `class=""` vazio.
 
 import gleam/list
 import gleam/string
 
 import lustre/attribute as a
-import lustre/element
+import lustre/element.{type Element}
 import lustre/element/html as h
 
-import gbr/ui/lustre/internal/tailwind_sort
+import gbr/ui/lustre/internal/tailwind_merge
 import gbr/ui/theme.{type Recipe, type UITheme}
 
 /// Design tokens convertidos para atributos Lustre.
@@ -23,14 +23,22 @@ pub type UILustre {
   Empty
 }
 
-/// Converte um `UITheme(UILustre)` em um `element.Element(a)`.
+type T =
+  UITheme(UILustre)
+
+type Attrs(m) =
+  List(a.Attribute(m))
+
+type Els(m) =
+  List(Element(m))
+
+/// Converte um `UITheme(UILustre)` em um `element.Element(msg)`.
 pub fn to_lustre(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-  builder: fn(List(a.Attribute(a)), List(element.Element(a))) ->
-    element.Element(a),
-) -> element.Element(a) {
+  theme: T,
+  attributes: Attrs(m),
+  elements: Els(m),
+  builder: fn(Attrs(m), Els(m)) -> Element(m),
+) -> Element(m) {
   use tokens <- theme.view(theme)
 
   let class = sort_tailwind_classes(tokens)
@@ -47,331 +55,330 @@ pub fn to_lustre(
   builder(final_attrs, elements)
 }
 
-/// Extrai, deduplica e ordena classes de tokens `Class` e `Classes` ativos.
+/// Extrai, mescla conflitos (last-write-wins) e ordena classes Tailwind.
 pub fn sort_tailwind_classes(tokens: List(UILustre)) -> String {
-  let all_classes = extract_classes(tokens, [])
-  tailwind_sort.sort_class_strings(all_classes)
+  extract_classes(tokens, [])
+  |> tailwind_merge.merge_reversed_classes()
+}
+
+/// Alias semantico para `sort_tailwind_classes`.
+pub fn merge_classes(tokens: List(UILustre)) -> String {
+  sort_tailwind_classes(tokens)
 }
 
 /// Atalho conciso para criar um `UITheme(UILustre)` com classes estaticas.
-pub fn styled(class: String) -> UITheme(UILustre) {
+pub fn styled(class: String) -> T {
   from_class(class)
 }
 
 /// Cria um `UITheme(UILustre)` a partir de uma string de classes Tailwind.
-pub fn from_class(class: String) -> UITheme(UILustre) {
-  theme.new()
-  |> theme.with_base_to_tokens(fn() { [Class(class)] })
+pub fn from_class(class: String) -> T {
+  theme.from_recipe(recipe_class(class))
 }
 
 /// Cria um `UITheme(UILustre)` a partir de pares condicionais de classes.
-pub fn from_classes(classes: List(#(String, Bool))) -> UITheme(UILustre) {
-  theme.new()
-  |> theme.with_base_to_tokens(fn() { [Classes(classes)] })
+pub fn from_classes(classes: List(#(String, Bool))) -> T {
+  theme.from_recipe(recipe_classes(classes))
 }
 
 /// Cria um `UITheme(UILustre)` a partir de estilos inline.
-pub fn from_styles(styles: List(#(String, String))) -> UITheme(UILustre) {
-  theme.new()
-  |> theme.with_base_to_tokens(fn() {
-    use #(name, value) <- list.map(styles)
-    Style(name, value)
-  })
+pub fn from_styles(styles: List(#(String, String))) -> T {
+  let tokens =
+    list.map(styles, fn(pair) {
+      let #(name, value) = pair
+      Style(name, value)
+    })
+  theme.from_recipe(recipe_tokens(tokens))
 }
 
 /// Cria um `UITheme(UILustre)` a partir de atributos HTML genericos.
-pub fn from_attributes(
-  attributes: List(#(String, String)),
-) -> UITheme(UILustre) {
-  theme.new()
-  |> theme.with_base_to_tokens(fn() {
-    use #(name, value) <- list.map(attributes)
-    Attribute(name, value)
-  })
+pub fn from_attributes(attributes: List(#(String, String))) -> T {
+  let tokens =
+    list.map(attributes, fn(pair) {
+      let #(name, value) = pair
+      Attribute(name, value)
+    })
+  theme.from_recipe(recipe_tokens(tokens))
+}
+
+/// Cria uma `Recipe(UILustre)` a partir de uma lista estatica de tokens.
+pub fn recipe_tokens(tokens: List(UILustre)) -> Recipe(UILustre) {
+  theme.recipe_new()
+  |> theme.recipe_with_base(tokens)
 }
 
 /// Cria uma `Recipe(UILustre)` estatica a partir de uma string de classes.
 pub fn recipe_class(class: String) -> Recipe(UILustre) {
-  theme.recipe_new()
-  |> theme.recipe_base(fn() { [Class(class)] })
+  recipe_tokens([Class(class)])
 }
 
 /// Cria uma `Recipe(UILustre)` a partir de pares condicionais de classes.
 pub fn recipe_classes(classes: List(#(String, Bool))) -> Recipe(UILustre) {
-  theme.recipe_new()
-  |> theme.recipe_base(fn() { [Classes(classes)] })
+  recipe_tokens([Classes(classes)])
 }
 
-// --- Wrappers HTML Semânticos -----------------------------------------------
+// --- Wrappers HTML Semanticos -----------------------------------------------
 
-pub fn text(content: String) -> element.Element(a) {
+/// No de texto puro Lustre.
+pub fn text(content: String) -> Element(m) {
   h.text(content)
 }
 
-pub fn div(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.div)
+pub fn div(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.div)
 }
 
-pub fn main(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.main)
+pub fn main(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.main)
 }
 
-pub fn dialog(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.dialog)
+pub fn dialog(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.dialog)
 }
 
-pub fn header(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.header)
+pub fn header(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.header)
 }
 
-pub fn section(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.section)
+pub fn section(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.section)
 }
 
-pub fn footer(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.footer)
+pub fn footer(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.footer)
 }
 
-pub fn article(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.article)
+pub fn article(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.article)
 }
 
-pub fn aside(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.aside)
+pub fn aside(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.aside)
 }
 
-pub fn nav(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.nav)
+pub fn nav(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.nav)
 }
 
-pub fn details(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.details)
+pub fn details(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.details)
 }
 
-pub fn summary(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.summary)
+pub fn summary(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.summary)
 }
 
-pub fn ul(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.ul)
+pub fn ul(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.ul)
 }
 
-pub fn li(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.li)
+pub fn ol(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.ol)
 }
 
-pub fn h1(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.h1)
+pub fn li(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.li)
 }
 
-pub fn h2(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.h2)
+pub fn dl(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.dl)
 }
 
-pub fn h3(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.h3)
+pub fn dt(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.dt)
 }
 
-pub fn h4(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.h4)
+pub fn dd(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.dd)
 }
 
-pub fn h5(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.h5)
+pub fn h1(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.h1)
 }
 
-pub fn h6(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.h6)
+pub fn h2(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.h2)
 }
 
-pub fn pre(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.pre)
+pub fn h3(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.h3)
 }
 
-pub fn span(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.span)
+pub fn h4(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.h4)
 }
 
-pub fn label(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.label)
+pub fn h5(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.h5)
 }
 
-pub fn p(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.p)
+pub fn h6(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.h6)
 }
 
-pub fn small(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.small)
+pub fn blockquote(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.blockquote)
 }
 
-pub fn strong(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.strong)
+pub fn cite(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.cite)
 }
 
-pub fn hr(theme, attributes) {
-  to_lustre(theme, attributes, [], fn(attrs, _) { h.hr(attrs) })
+pub fn time(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.time)
 }
 
-pub fn caption(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.caption)
+pub fn address(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.address)
 }
 
-pub fn figure(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.figure)
+pub fn pre(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.pre)
 }
 
-pub fn sub(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.sub)
+pub fn span(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.span)
 }
 
-pub fn kbd(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.kbd)
+pub fn label(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.label)
 }
 
-pub fn samp(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.samp)
+pub fn p(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.p)
 }
 
-pub fn code(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.code)
+pub fn small(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.small)
 }
 
-pub fn legend(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.legend)
+pub fn strong(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.strong)
 }
 
-pub fn fieldset(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.fieldset)
+pub fn em(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.em)
 }
 
-pub fn form(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.form)
+pub fn mark(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.mark)
 }
 
-pub fn img(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, [], fn(attrs, _) { h.img(attrs) })
+pub fn hr(t: T, attrs: Attrs(m)) -> Element(m) {
+  to_lustre(t, attrs, [], fn(at, _) { h.hr(at) })
 }
 
-pub fn svg(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-  elements: List(element.Element(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, elements, h.svg)
+pub fn caption(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.caption)
 }
 
-pub fn table(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.table)
+pub fn figure(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.figure)
 }
 
-pub fn thead(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.thead)
+pub fn picture(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.picture)
 }
 
-pub fn tbody(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.tbody)
+pub fn source(t: T, attrs: Attrs(m)) -> Element(m) {
+  to_lustre(t, attrs, [], fn(at, _) { h.source(at) })
 }
 
-pub fn tfoot(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.tfoot)
+pub fn video(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.video)
 }
 
-pub fn th(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.th)
+pub fn sub(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.sub)
 }
 
-pub fn tr(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.tr)
+pub fn kbd(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.kbd)
 }
 
-pub fn td(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.td)
+pub fn samp(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.samp)
 }
 
-pub fn input(
-  theme: UITheme(UILustre),
-  attributes: List(a.Attribute(a)),
-) -> element.Element(a) {
-  to_lustre(theme, attributes, [], fn(attrs, _) { h.input(attrs) })
+pub fn code(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.code)
 }
 
-pub fn select(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.select)
+pub fn legend(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.legend)
 }
 
-pub fn optgroup(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.optgroup)
+pub fn fieldset(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.fieldset)
 }
 
-pub fn option(theme, attributes, value) {
-  to_lustre(theme, attributes, [], fn(attrs, _) { h.option(attrs, value) })
+pub fn form(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.form)
 }
 
-pub fn textarea(theme, content, attributes) {
-  to_lustre(theme, attributes, [], fn(attrs, _) { h.textarea(attrs, content) })
+pub fn img(t: T, attrs: Attrs(m)) -> Element(m) {
+  to_lustre(t, attrs, [], fn(at, _) { h.img(at) })
 }
 
-pub fn button(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.button)
+pub fn svg(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.svg)
 }
 
-pub fn a(theme, attributes, elements) {
-  to_lustre(theme, attributes, elements, h.a)
+pub fn table(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.table)
+}
+
+pub fn thead(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.thead)
+}
+
+pub fn tbody(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.tbody)
+}
+
+pub fn tfoot(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.tfoot)
+}
+
+pub fn th(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.th)
+}
+
+pub fn tr(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.tr)
+}
+
+pub fn td(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.td)
+}
+
+pub fn input(t: T, attrs: Attrs(m)) -> Element(m) {
+  to_lustre(t, attrs, [], fn(at, _) { h.input(at) })
+}
+
+pub fn select(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.select)
+}
+
+pub fn optgroup(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.optgroup)
+}
+
+pub fn option(t: T, attrs: Attrs(m), label: String) -> Element(m) {
+  to_lustre(t, attrs, [], fn(at, _) { h.option(at, label) })
+}
+
+/// Wrapper padronizado `(theme, attributes, content)`.
+pub fn textarea(t: T, attrs: Attrs(m), content: String) -> Element(m) {
+  to_lustre(t, attrs, [], fn(at, _) { h.textarea(at, content) })
+}
+
+pub fn button(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.button)
+}
+
+pub fn a(t: T, attrs: Attrs(m), els: Els(m)) -> Element(m) {
+  to_lustre(t, attrs, els, h.a)
 }
 
 // --- Internal ---------------------------------------------------------------
@@ -390,7 +397,7 @@ fn extract_classes(tokens: List(UILustre), acc: List(String)) -> List(String) {
     [] -> acc
     [Class(classes_str), ..rest] -> {
       let parts = string.split(classes_str, on: " ")
-      extract_classes(rest, tailwind_sort.push_classes(parts, acc))
+      extract_classes(rest, tailwind_merge.push_classes(parts, acc))
     }
     [Classes(pairs), ..rest] -> {
       let next_acc =
@@ -398,7 +405,7 @@ fn extract_classes(tokens: List(UILustre), acc: List(String)) -> List(String) {
           let #(cls, enabled) = pair
           case enabled {
             True ->
-              tailwind_sort.push_classes(string.split(cls, on: " "), inner_acc)
+              tailwind_merge.push_classes(string.split(cls, on: " "), inner_acc)
             False -> inner_acc
           }
         })

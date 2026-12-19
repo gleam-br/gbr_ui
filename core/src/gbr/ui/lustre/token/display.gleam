@@ -328,13 +328,13 @@ pub fn size_gap_token(size: theme.UISize) -> lustre.UILustre {
 
 pub fn size_max_width_token(size: theme.UISize) -> lustre.UILustre {
   case size {
-    theme.SizeXxl -> "max-w-4"
-    theme.SizeXl -> "max-w-3.5"
-    theme.SizeLg -> "max-w-3"
-    theme.SizeMd -> "max-w-2.5"
-    theme.SizeSm -> "max-w-2"
-    theme.SizeXs -> "max-w-1.5"
-    theme.SizeXxs -> "max-w-1"
+    theme.SizeXxl -> "max-w-7xl"
+    theme.SizeXl -> "max-w-6xl"
+    theme.SizeLg -> "max-w-4xl"
+    theme.SizeMd -> "max-w-2xl"
+    theme.SizeSm -> "max-w-md"
+    theme.SizeXs -> "max-w-sm"
+    theme.SizeXxs -> "max-w-xs"
   }
   |> lustre.Class
 }
@@ -370,10 +370,10 @@ pub fn size_text_token(size: theme.UISize) -> lustre.UILustre {
     theme.SizeXxl -> "text-2xl sm:text-4xl"
     theme.SizeXl -> "text-xl sm:text-2xl"
     theme.SizeLg -> "text-lg sm:text-xl"
-    theme.SizeMd -> "text-md sm:text-lg"
-    theme.SizeSm -> "text-sm sm:text-md"
+    theme.SizeMd -> "text-base sm:text-lg"
+    theme.SizeSm -> "text-sm sm:text-base"
     theme.SizeXs -> "text-xs sm:text-sm"
-    theme.SizeXxs -> "text-xs sm:text-xs"
+    theme.SizeXxs -> "text-xs"
   }
   |> lustre.Class
 }

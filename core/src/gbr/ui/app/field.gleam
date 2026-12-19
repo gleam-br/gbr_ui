@@ -135,3 +135,39 @@ pub fn int_in_range(
       }
   }
 }
+
+/// Valida comprimento minimo de texto apos `string.trim`.
+pub fn min_length(min: Int) -> fn(String) -> Result(String, FieldError) {
+  fn(raw: String) {
+    let trimmed = string.trim(raw)
+    case trimmed == "" {
+      True -> Error(Empty)
+      False ->
+        case string.length(trimmed) >= min {
+          True -> Ok(trimmed)
+          False -> Error(OutOfRange)
+        }
+    }
+  }
+}
+
+/// Valida formato basico de e-mail (`local@dominio.tld`).
+pub fn email(raw: String) -> Result(String, FieldError) {
+  let trimmed = string.trim(raw)
+  case trimmed == "" {
+    True -> Error(Empty)
+    False ->
+      case string.split_once(trimmed, "@") {
+        Ok(#(local, domain)) ->
+          case
+            local != ""
+            && string.contains(domain, ".")
+            && !string.contains(trimmed, " ")
+          {
+            True -> Ok(trimmed)
+            False -> Error(InvalidFormat)
+          }
+        Error(Nil) -> Error(InvalidFormat)
+      }
+  }
+}

@@ -1,97 +1,119 @@
-//// GBR: UITheme layout helpers
+//// GBR: UITheme layout helpers com rotacao algebrica correta.
 
 import gbr/ui/theme
 
-pub fn flow(flow) {
+/// Envolve um `UIFlow` como `UILayout`.
+pub fn flow(flow: theme.UIFlow) -> theme.UILayout {
   theme.LayoutFlow(flow)
 }
 
-pub fn flow_main(main) {
+/// Alinhamento no eixo principal.
+pub fn flow_main(main: theme.UIAlignment) -> theme.UILayout {
   flow(theme.Main(main))
 }
 
-pub fn flow_cross_items(main) {
-  flow(theme.CrossItems(main))
+/// Alinhamento de itens no eixo cruzado.
+pub fn flow_cross_items(align: theme.UIAlignment) -> theme.UILayout {
+  flow(theme.CrossItems(align))
 }
 
-pub fn flow_cross_content(main) {
-  flow(theme.CrossContent(main))
+/// Alinhamento de conteudo no eixo cruzado.
+pub fn flow_cross_content(align: theme.UIAlignment) -> theme.UILayout {
+  flow(theme.CrossContent(align))
 }
 
-pub fn flow_items(main, cross_items) {
+/// Alinhamento principal + itens cruzados.
+pub fn flow_items(
+  main: theme.UIAlignment,
+  cross_items: theme.UIAlignment,
+) -> theme.UILayout {
   flow(theme.FlowItems(main:, cross_items:))
 }
 
-pub fn flow_content(main, cross_content) {
+/// Alinhamento principal + conteudo cruzado.
+pub fn flow_content(
+  main: theme.UIAlignment,
+  cross_content: theme.UIAlignment,
+) -> theme.UILayout {
   flow(theme.FlowContent(main:, cross_content:))
 }
 
-pub fn absolute(axis) {
+/// Envolve um `UIAbsolute` como `UILayout`.
+pub fn absolute(axis: theme.UIAbsolute) -> theme.UILayout {
   theme.LayoutAbsolute(axis)
 }
 
-pub fn absolute_x(horizontal) {
+/// Posicionamento absoluto no eixo X.
+pub fn absolute_x(horizontal: theme.UIAlignment) -> theme.UILayout {
   absolute(theme.AxisX(horizontal))
 }
 
-pub fn absolute_y(vertical) {
+/// Posicionamento absoluto no eixo Y.
+pub fn absolute_y(vertical: theme.UIAlignment) -> theme.UILayout {
   absolute(theme.AxisY(vertical))
 }
 
-pub fn absolute_xy(horizontal, vertical) {
+/// Posicionamento absoluto em ambos os eixos.
+pub fn absolute_xy(
+  horizontal: theme.UIAlignment,
+  vertical: theme.UIAlignment,
+) -> theme.UILayout {
   absolute(theme.Axis(horizontal:, vertical:))
 }
 
-/// Rotaciona todo o tema de layout. (rotate-180)
-pub fn rotate(layout: theme.UILayout) {
+/// Rotaciona o tema de layout em 180 graus (inverte `Start <-> End`).
+pub fn rotate(layout: theme.UILayout) -> theme.UILayout {
   case layout {
-    theme.LayoutFlow(flow) ->
-      case flow {
-        theme.Main(justify:) -> theme.Main(alignment_rotate(justify))
-        theme.CrossItems(align:) -> theme.CrossItems(alignment_rotate(align))
-        theme.CrossContent(align:) ->
-          theme.CrossContent(alignment_rotate(align))
-        theme.Flow(main:, cross_content:, cross_items:) ->
-          theme.Flow(
-            main: alignment_rotate(main),
-            cross_content: alignment_rotate(cross_content),
-            cross_items: alignment_rotate(cross_items),
-          )
-        theme.FlowItems(main:, cross_items:) ->
-          theme.FlowItems(
-            main: alignment_rotate(main),
-            cross_items: alignment_rotate(cross_items),
-          )
-        theme.FlowContent(main:, cross_content:) ->
-          theme.FlowContent(
-            main: alignment_rotate(main),
-            cross_content: alignment_rotate(cross_content),
-          )
-      }
-      |> theme.LayoutFlow
-    theme.LayoutAbsolute(absolute) ->
-      case absolute {
-        theme.Axis(horizontal:, vertical:) ->
-          theme.Axis(
-            horizontal: alignment_rotate(horizontal),
-            vertical: alignment_rotate(vertical),
-          )
-        theme.AxisX(x) -> theme.AxisX(x)
-        theme.AxisY(y) -> theme.AxisY(y)
-      }
-      |> theme.LayoutAbsolute
+    theme.LayoutFlow(flow) -> rotate_flow(flow) |> theme.LayoutFlow
+    theme.LayoutAbsolute(abs) -> rotate_absolute(abs) |> theme.LayoutAbsolute
   }
 }
 
-/// Rotaciona o alinhamento de um tema de layout. (rotate-180)
-pub fn alignment_rotate(align: theme.UIAlignment) {
+/// Rotaciona o alinhamento em 180 graus (`Start <-> End`; simetricos fixos).
+pub fn alignment_rotate(align: theme.UIAlignment) -> theme.UIAlignment {
   case align {
     theme.Start -> theme.End
     theme.End -> theme.Start
     theme.Center -> theme.Center
-    theme.SpaceBetween -> theme.SpaceAround
-    theme.SpaceAround -> theme.SpaceBetween
-    theme.SpaceEvenly -> theme.Stretch
-    theme.Stretch -> theme.SpaceEvenly
+    theme.SpaceBetween -> theme.SpaceBetween
+    theme.SpaceAround -> theme.SpaceAround
+    theme.SpaceEvenly -> theme.SpaceEvenly
+    theme.Stretch -> theme.Stretch
+  }
+}
+
+fn rotate_flow(flow: theme.UIFlow) -> theme.UIFlow {
+  case flow {
+    theme.Main(justify:) -> theme.Main(alignment_rotate(justify))
+    theme.CrossItems(align:) -> theme.CrossItems(alignment_rotate(align))
+    theme.CrossContent(align:) -> theme.CrossContent(alignment_rotate(align))
+    theme.Flow(main:, cross_content:, cross_items:) ->
+      theme.Flow(
+        main: alignment_rotate(main),
+        cross_content: alignment_rotate(cross_content),
+        cross_items: alignment_rotate(cross_items),
+      )
+    theme.FlowItems(main:, cross_items:) ->
+      theme.FlowItems(
+        main: alignment_rotate(main),
+        cross_items: alignment_rotate(cross_items),
+      )
+    theme.FlowContent(main:, cross_content:) ->
+      theme.FlowContent(
+        main: alignment_rotate(main),
+        cross_content: alignment_rotate(cross_content),
+      )
+  }
+}
+
+fn rotate_absolute(abs: theme.UIAbsolute) -> theme.UIAbsolute {
+  case abs {
+    theme.Axis(horizontal:, vertical:) ->
+      theme.Axis(
+        horizontal: alignment_rotate(horizontal),
+        vertical: alignment_rotate(vertical),
+      )
+    theme.AxisX(x) -> theme.AxisX(alignment_rotate(x))
+    theme.AxisY(y) -> theme.AxisY(alignment_rotate(y))
   }
 }

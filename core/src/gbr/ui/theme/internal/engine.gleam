@@ -1,49 +1,16 @@
+//// GBR: UI Theme Engine Module — Interpretador deterministico do vocabulario.
 ////
-//// 🔩 🎨 GBR: UI Theme Engine Module
-////
-//// - `engine.gleam:` Interpretador obrigatório do nosso vocabulário.
-//// - `theme.gleam:` Vocabulário semântico visual dos componentes da interface.
-////
-//// Olá meu amigo, aqui temos o módulo para trabalharmos com o nosso
-//// vocabulário de componentes visuais, de forma segura e padronizada. Este 
-//// módulo impede que nós possamos desenvolver um novo componente na
-//// biblioteca e errar a ordem de precedencia aplicada dos nossos estilos 
-//// nos componentes entre outras coisas.
-////
-//// Asseguramos matematicamente que nosso vocabulário seja traduzido 
-//// adequadamente para outra linguagem, sem efeitos colaterais indesejados.
-////
-//// 🏆🚪🔐
-////
+//// Ordem imutavel de precedencia:
+//// base -> positioning -> size -> shape -> elevation -> stacking -> design ->
+//// overrides
 
 import gleam/list
 
-/// 🎨 Lista de design tokens.
-///
-/// - token: Tipo fantasma representando um design token.
-///
+/// Lista de design tokens.
 pub type Tokens(token) =
   List(token)
 
-/// 🔒 Nossa representação do tema utilizado.
-///
-/// Aqui utilizamos o padrão da programação funcional chamado Padrão
-/// Interpretador (Interpreter Pattern) ou Avaliação de AST. Aqui temos a
-/// linguagem própria da solução.
-///
-/// - Model + Interpreter
-///   - `engine.compose`: Esse é o nosso interpretador.
-///
-/// **A Estrutura**: Cada componente preenche apenas o que precisa.
-///
-/// - base: Tokens da base do estilo.
-/// - design: Tokens semânticos, de aparência e estado.
-/// - size: Tokens de tamanho.
-/// - shape: Tokens de superfície.
-/// - elevation: Tokens de elevação.
-/// - stacking: Tokens de empilhamento.
-/// - direction: Tokens de direção.
-///
+/// Representacao opaca do motor de composicao de tokens.
 pub opaque type UIEngine(token) {
   UIEngine(
     base: Tokens(token),
@@ -53,20 +20,12 @@ pub opaque type UIEngine(token) {
     elevation: Tokens(token),
     stacking: Tokens(token),
     positioning: Tokens(token),
+    overrides: Tokens(token),
   )
 }
 
-/// Criar uma nova representação do tema.
-///
-/// Veja mais sobre em `core/theme.gleam`.
-///
-/// - base: Atributos da base do componente visual.
-/// - size: Atributos de tamanho do componente visual.
-/// - shape: Atributos do formato do componente visual.
-/// - elevation: Atributos da sensação de elevação do componente visual.
-/// - stacking: Atributes do empilhamento do componente visual.
-/// - cosmetics: Atributes do estilo visual do componente.
-pub fn new(base: Tokens(token)) {
+/// Cria uma nova instancia do motor com tokens base.
+pub fn new(base: Tokens(token)) -> UIEngine(token) {
   UIEngine(
     base:,
     design: [],
@@ -75,41 +34,67 @@ pub fn new(base: Tokens(token)) {
     elevation: [],
     stacking: [],
     positioning: [],
+    overrides: [],
   )
 }
 
-///
-pub fn with_size(engine: UIEngine(token), size: Tokens(token)) {
+/// Define os tokens de tamanho.
+pub fn with_size(
+  engine: UIEngine(token),
+  size: Tokens(token),
+) -> UIEngine(token) {
   UIEngine(..engine, size:)
 }
 
-pub fn with_shape(engine: UIEngine(token), shape: Tokens(token)) {
+/// Define os tokens de formato de superficie.
+pub fn with_shape(
+  engine: UIEngine(token),
+  shape: Tokens(token),
+) -> UIEngine(token) {
   UIEngine(..engine, shape:)
 }
 
-pub fn with_elevation(engine: UIEngine(token), elevation: Tokens(token)) {
+/// Define os tokens de elevacao.
+pub fn with_elevation(
+  engine: UIEngine(token),
+  elevation: Tokens(token),
+) -> UIEngine(token) {
   UIEngine(..engine, elevation:)
 }
 
-pub fn with_stacking(engine: UIEngine(token), stacking: Tokens(token)) {
+/// Define os tokens de empilhamento no eixo Z.
+pub fn with_stacking(
+  engine: UIEngine(token),
+  stacking: Tokens(token),
+) -> UIEngine(token) {
   UIEngine(..engine, stacking:)
 }
 
-pub fn with_design(engine: UIEngine(token), design: Tokens(token)) {
+/// Define os tokens de variante, aparencia e estado.
+pub fn with_design(
+  engine: UIEngine(token),
+  design: Tokens(token),
+) -> UIEngine(token) {
   UIEngine(..engine, design:)
 }
 
-pub fn with_positioning(engine: UIEngine(token), positioning: Tokens(token)) {
-  UIEngine(..engine, positioning: positioning)
+/// Define os tokens de posicionamento e alinhamento.
+pub fn with_positioning(
+  engine: UIEngine(token),
+  positioning: Tokens(token),
+) -> UIEngine(token) {
+  UIEngine(..engine, positioning:)
 }
 
-/// Compõem o vocabulário em estilos visuais ordenados e padronizados p/
-/// serem utilizados e convertidos à interface desejada. Nesta função 
-/// estamos convertendo nosso DesignToken para a estrutura baseada em
-/// String Typed -> List(#(String, Bool)).
-/// > Mesma assinatura dos argumentos em `lustre/attribute.classes(args)`
-///
-/// A BLINDAGEM (O Template Method)
+/// Define os tokens finais de override (maior precedencia).
+pub fn with_overrides(
+  engine: UIEngine(token),
+  overrides: Tokens(token),
+) -> UIEngine(token) {
+  UIEngine(..engine, overrides:)
+}
+
+/// Resolve o vocabulario em uma lista ordenada de tokens.
 pub fn resolve(engine: UIEngine(token)) -> Tokens(token) {
   let UIEngine(
     base:,
@@ -119,6 +104,7 @@ pub fn resolve(engine: UIEngine(token)) -> Tokens(token) {
     elevation:,
     stacking:,
     positioning:,
+    overrides:,
   ) = engine
 
   list.flatten([
@@ -129,5 +115,6 @@ pub fn resolve(engine: UIEngine(token)) -> Tokens(token) {
     elevation,
     stacking,
     design,
+    overrides,
   ])
 }

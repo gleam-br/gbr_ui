@@ -1,27 +1,35 @@
 //// GBR: UI UIElevation tema.
 
+import gleam/option.{type Option}
+
 import gbr/ui/theme
 
-pub fn flat(flat) {
-  theme.ElevationFlat(flat)
+/// Elevacao plana sem sombra.
+pub fn flat(border: Option(theme.UISizeLayout)) -> theme.UIElevation {
+  theme.ElevationFlat(border)
 }
 
-pub fn inner(inner) {
-  theme.ElevationInner(inner)
+/// Elevacao interna.
+pub fn inner(border: Option(theme.UISizeLayout)) -> theme.UIElevation {
+  theme.ElevationInner(border)
 }
 
-pub fn thin(thin) {
-  theme.ElevationThin(thin)
+/// Elevacao fina (`shadow-sm`).
+pub fn thin(border: Option(theme.UISizeLayout)) -> theme.UIElevation {
+  theme.ElevationThin(border)
 }
 
-pub fn low(low) {
-  theme.ElevationLow(low)
+/// Elevacao baixa (`shadow-md`).
+pub fn low(border: Option(theme.UISizeLayout)) -> theme.UIElevation {
+  theme.ElevationLow(border)
 }
 
-pub fn medium(medium) {
-  theme.ElevationMedium(medium)
+/// Elevacao media (`shadow-lg`).
+pub fn medium(border: Option(theme.UISizeLayout)) -> theme.UIElevation {
+  theme.ElevationMedium(border)
 }
 
-pub fn high(high) {
-  theme.ElevationHigh(high)
+/// Elevacao alta (`shadow-xl`).
+pub fn high(border: Option(theme.UISizeLayout)) -> theme.UIElevation {
+  theme.ElevationHigh(border)
 }
