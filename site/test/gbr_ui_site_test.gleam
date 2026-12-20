@@ -190,3 +190,58 @@ pub fn shell_lead_and_legal_smoke_test() {
   string.contains(page_html, "Obrigatorio") |> should.be_true()
   string.contains(page_html, "role=\"region\"") |> should.be_true()
 }
+
+pub fn lead_email_and_submitting_test() {
+  let html =
+    cta.lead_form(
+      "Lista de Espera",
+      [
+        cta.LeadEmail(
+          "wl-email",
+          "E-mail",
+          "voce@comercio.com.br",
+          "",
+          True,
+          None,
+          fn(v) { v },
+        ),
+      ],
+      "Entrar",
+      "submit",
+    )
+    |> cta.with_lead_submitting(True)
+    |> cta.view_lead_form()
+    |> element.to_string()
+  string.contains(html, "type=\"email\"") |> should.be_true()
+  string.contains(html, "autocomplete=\"email\"") |> should.be_true()
+  string.contains(html, "inputmode=\"email\"") |> should.be_true()
+  string.contains(html, "disabled") |> should.be_true()
+}
+
+pub fn optional_seo_fields_test() {
+  let app_ld =
+    seo.json_ld_software_app(seo.SoftwareOfferMeta(
+      name: "PDV",
+      description: "Offline",
+      category: "BusinessApplication",
+      operating_system: "Web",
+      url: "https://guarauti.com.br",
+      price: "",
+      currency: "BRL",
+    ))
+    |> element.to_string()
+  string.contains(app_ld, "\"offers\"") |> should.be_false()
+
+  let org_ld =
+    seo.json_ld_organization(seo.OrganizationMeta(
+      name: "guarau.ti",
+      url: "https://guarauti.com.br",
+      logo_url: "https://guarauti.com.br/logotipo.png",
+      description: "Local",
+      email: "contato@guarauti.com.br",
+      telephone: "",
+      locality: "Peruibe, SP",
+    ))
+    |> element.to_string()
+  string.contains(org_ld, "\"telephone\"") |> should.be_false()
+}

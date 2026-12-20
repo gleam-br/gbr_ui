@@ -128,6 +128,15 @@ pub type LeadField(msg) {
     error: Option(String),
     on_input: fn(String) -> msg,
   )
+  LeadEmail(
+    id: String,
+    label: String,
+    placeholder: String,
+    value: String,
+    required: Bool,
+    error: Option(String),
+    on_input: fn(String) -> msg,
+  )
   LeadTel(
     id: String,
     label: String,
@@ -173,6 +182,7 @@ pub opaque type LeadForm(msg) {
     fields: List(LeadField(msg)),
     consent: Option(ConsentConfig(msg)),
     submit_label: String,
+    submitting: Bool,
     on_submit: msg,
     feedback: Element(msg),
   )
@@ -191,6 +201,7 @@ pub fn lead_form(
     fields: fields,
     consent: None,
     submit_label: submit_label,
+    submitting: False,
     on_submit: on_submit,
     feedback: element.none(),
   )
@@ -223,6 +234,13 @@ pub fn with_lead_feedback(
   feedback: Element(msg),
 ) -> LeadForm(msg) {
   LeadForm(..f, feedback: feedback)
+}
+
+pub fn with_lead_submitting(
+  f: LeadForm(msg),
+  submitting: Bool,
+) -> LeadForm(msg) {
+  LeadForm(..f, submitting: submitting)
 }
 
 pub fn view_lead_form(f: LeadForm(msg)) -> Element(msg) {
@@ -258,20 +276,24 @@ pub fn view_lead_form(f: LeadForm(msg)) -> Element(msg) {
       sub_el,
       fields_el,
       consent_el,
-      render_submit_button(f.submit_label),
+      render_submit_button(f.submit_label, f.submitting),
       f.feedback,
     ],
   )
 }
 
-fn render_submit_button(label: String) -> Element(msg) {
+fn render_submit_button(label: String, submitting: Bool) -> Element(msg) {
+  let btn_state = case submitting {
+    True -> theme.StateDisabled
+    False -> theme.StateIdle
+  }
   button.submit()
   |> button.with_theme(fn(_) {
     recipe.cta_button_theme(
       theme.VariantPrimary,
       theme.AppearanceFilled,
       theme.SizeLg,
-      theme.StateIdle,
+      btn_state,
     )
     |> theme.append_tokens([ui.Class("w-full")])
   })
@@ -298,9 +320,41 @@ pub fn floating_action(
 fn render_field(field: LeadField(msg)) -> Element(msg) {
   case field {
     LeadText(id, label, ph, val, req, err, on_val) ->
-      render_input_field(input.text(id), id, label, ph, val, req, err, on_val)
+      render_input_field(
+        input.text(id),
+        id,
+        label,
+        ph,
+        val,
+        req,
+        err,
+        [],
+        on_val,
+      )
+    LeadEmail(id, label, ph, val, req, err, on_val) ->
+      render_input_field(
+        input.email(id),
+        id,
+        label,
+        ph,
+        val,
+        req,
+        err,
+        [attr.autocomplete("email"), attr.attribute("inputmode", "email")],
+        on_val,
+      )
     LeadTel(id, label, ph, val, req, err, on_val) ->
-      render_input_field(input.tel(id), id, label, ph, val, req, err, on_val)
+      render_input_field(
+        input.tel(id),
+        id,
+        label,
+        ph,
+        val,
+        req,
+        err,
+        [],
+        on_val,
+      )
     LeadSelect(id, label, opts, selected, on_change) ->
       render_select_field(id, label, opts, selected, on_change)
     LeadTextarea(id, label, ph, val, rows, on_val) ->
@@ -316,15 +370,21 @@ fn render_input_field(
   val: String,
   req: Bool,
   err: Option(String),
+  extra_attrs: List(attr.Attribute(msg)),
   on_val: fn(String) -> msg,
 ) -> Element(msg) {
+  let attrs =
+    list.append(
+      [attr.placeholder(placeholder), event.on_input(on_val)],
+      extra_attrs,
+    )
   let control =
     model
     |> input.with_value(val)
     |> input.with_required(req)
     |> input.with_invalid(option.is_some(err))
     |> input.with_theme(fn(_) { recipe.input_theme() })
-    |> input.view([attr.placeholder(placeholder), event.on_input(on_val)])
+    |> input.view(attrs)
   wrap_field(id, label, err, control)
 }
 

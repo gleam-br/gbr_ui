@@ -83,6 +83,15 @@ pub fn meta_tags(meta: PageMeta) -> List(Element(msg)) {
 
 /// Gera `<script type="application/ld+json">` de `SoftwareApplication`.
 pub fn json_ld_software_app(offer: SoftwareOfferMeta) -> Element(msg) {
+  let offer_field = case string.trim(offer.price) {
+    "" -> ""
+    price ->
+      ",\"offers\":{\"@type\":\"Offer\",\"price\":\""
+      <> escape_json(price)
+      <> "\",\"priceCurrency\":\""
+      <> escape_json(offer.currency)
+      <> "\"}"
+  }
   let payload =
     "{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\","
     <> "\"name\":\""
@@ -95,16 +104,18 @@ pub fn json_ld_software_app(offer: SoftwareOfferMeta) -> Element(msg) {
     <> escape_json(offer.operating_system)
     <> "\",\"url\":\""
     <> escape_json(offer.url)
-    <> "\",\"offers\":{\"@type\":\"Offer\",\"price\":\""
-    <> escape_json(offer.price)
-    <> "\",\"priceCurrency\":\""
-    <> escape_json(offer.currency)
-    <> "\"}}"
+    <> "\""
+    <> offer_field
+    <> "}"
   h.script([attr.type_("application/ld+json")], payload)
 }
 
 /// Gera `<script type="application/ld+json">` de `Organization`.
 pub fn json_ld_organization(org: OrganizationMeta) -> Element(msg) {
+  let phone_field = case string.trim(org.telephone) {
+    "" -> ""
+    tel -> ",\"telephone\":\"" <> escape_json(tel) <> "\""
+  }
   let payload =
     "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\","
     <> "\"name\":\""
@@ -117,9 +128,9 @@ pub fn json_ld_organization(org: OrganizationMeta) -> Element(msg) {
     <> escape_json(org.description)
     <> "\",\"email\":\""
     <> escape_json(org.email)
-    <> "\",\"telephone\":\""
-    <> escape_json(org.telephone)
-    <> "\",\"address\":{\"@type\":\"PostalAddress\",\"addressLocality\":\""
+    <> "\""
+    <> phone_field
+    <> ",\"address\":{\"@type\":\"PostalAddress\",\"addressLocality\":\""
     <> escape_json(org.locality)
     <> "\"}}"
   h.script([attr.type_("application/ld+json")], payload)
