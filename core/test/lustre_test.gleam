@@ -2,18 +2,22 @@
 
 import gleam/int
 import gleam/string
+import gleam/time/duration
 import gleam/time/timestamp
+
 import gleeunit/should
 import lustre/element
 
 import gbr/ui/lustre
 import gbr/ui/theme
 
-fn now_ms() -> Float {
-  let #(sec, nan) =
-    timestamp.system_time() |> timestamp.to_unix_seconds_and_nanoseconds()
+fn now_nanoseconds() {
+  timestamp.system_time()
+}
 
-  int.to_float(sec) *. 1000.0 +. int.to_float(nan) *. 1_000_000.0
+fn now_diff(diff) {
+  timestamp.difference(diff, timestamp.system_time())
+  |> duration.to_milliseconds
 }
 
 pub fn sort_tailwind_classes_separates_text_size_from_text_color_test() {
@@ -97,22 +101,23 @@ pub fn tailwind_merge_o1_per_token_performance_test() {
   run_merges(100, tokens_12)
   run_merges(100, tokens_24)
 
-  let start_12 = now_ms()
-  run_merges(1000, tokens_12)
-  let elapsed_12 = now_ms() -. start_12
+  let start_12 = now_nanoseconds()
+  let Nil = run_merges(1000, tokens_12)
+  let elapsed_12 = now_diff(start_12)
 
-  let start_24 = now_ms()
-  run_merges(1000, tokens_24)
-  let elapsed_24 = now_ms() -. start_24
+  let start_24 = now_nanoseconds()
+  let Nil = run_merges(1000, tokens_24)
+  let elapsed_24 = now_diff(start_24)
 
-  let denom = case elapsed_12 <. 0.5 {
-    True -> 0.5
+  let denom = case elapsed_12 < 500 {
+    True -> 500
     False -> elapsed_12
   }
-  let ratio = elapsed_24 /. denom
+
+  let ratio = int.to_float(elapsed_24) /. int.to_float(denom)
 
   // Linear O(1)/token scaling: doubling tokens stays < 2.8x (typically ~1.8x).
-  { elapsed_24 <. 500.0 } |> should.be_true()
+  { elapsed_24 < 500 } |> should.be_true()
   { ratio <. 2.8 } |> should.be_true()
 }
 
