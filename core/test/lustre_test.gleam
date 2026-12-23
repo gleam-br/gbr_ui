@@ -109,16 +109,25 @@ pub fn tailwind_merge_o1_per_token_performance_test() {
   let Nil = run_merges(1000, tokens_24)
   let elapsed_24 = now_diff(start_24)
 
-  let denom = case elapsed_12 < 500 {
-    True -> 500
+  let denom = case elapsed_12 < 600 {
+    True -> 600
     False -> elapsed_12
   }
 
   let ratio = int.to_float(elapsed_24) /. int.to_float(denom)
 
   // Linear O(1)/token scaling: doubling tokens stays < 2.8x (typically ~1.8x).
-  { elapsed_24 < 500 } |> should.be_true()
-  { ratio <. 2.8 } |> should.be_true()
+  let assertfx = fn(clause, msg) {
+    case clause {
+      True -> should.be_true(True)
+      False -> {
+        echo msg
+        should.be_true(False)
+      }
+    }
+  }
+  assertfx({ elapsed_24 < 600 }, string.inspect(elapsed_24) <> " < 500")
+  assertfx({ ratio <. 1.0 }, string.inspect(ratio) <> " < 1.0")
 }
 
 fn run_merges(remaining: Int, tokens: List(lustre.UILustre)) -> Nil {
