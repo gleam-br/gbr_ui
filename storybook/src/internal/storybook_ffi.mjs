@@ -1,38 +1,59 @@
 /**
- * Cria a função render para as histórias (storybook) do Lustre.
+ * Safe Storybook mount bridge for Lustre v5.7+ with darkmode sync.
  *
- * @param coreMountFn - A função universal mount.
+ * - Supports immediate mount when container is already connected.
+ * - Falls back to MutationObserver with guaranteed disconnect.
+ * - Reports mount failures cleanly via onError (zero runtime panic).
  */
 export function do_render(coreMountFn) {
-
   return function render(args, context, gleamViewFn) {
     const container = document.createElement("div");
     container.id = context.id;
     const selector = `#${container.id}`;
 
-    const observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        if (Array.from(mutation.addedNodes).includes(container) || container.parentNode) {
+    const theme = context?.globals?.theme;
+    if (theme === "dark") {
+      container.classList.add("dark");
+    } else if (theme === "light") {
+      container.classList.remove("dark");
+    }
 
-          // Quando o DOM estiver pronto, chamamos o motor passando os argumentos
-          // A função 'onAction' já é extraída automaticamente de args.onAction (padrão do Storybook 10+)
-          coreMountFn(
-            selector,
-            args,
-            gleamViewFn,
-            (msg) => {
-              if (typeof args.onAction === 'function') {
-                args.onAction(msg);
-              }
-            }
-          );
+    const onAction = (msg) => {
+      if (typeof args?.onAction === "function") {
+        args.onAction(msg);
+      }
+    };
 
-          observer.disconnect();
-        }
+    const onError = (reason) => {
+      container.setAttribute("data-gbr-storybook-error", "true");
+      container.textContent = `Storybook mount error: ${reason}`;
+    };
+
+    const invokeMount = () => {
+      coreMountFn(selector, args, gleamViewFn, onAction, onError);
+    };
+
+    if (container.isConnected) {
+      invokeMount();
+      return container;
+    }
+
+    const observer = new MutationObserver(() => {
+      if (container.isConnected || container.parentNode) {
+        observer.disconnect();
+        invokeMount();
       }
     });
 
-    observer.observe(context.canvasElement, { childList: true, subtree: true });
+    if (context?.canvasElement) {
+      observer.observe(context.canvasElement, {
+        childList: true,
+        subtree: true,
+      });
+    } else {
+      queueMicrotask(invokeMount);
+    }
+
     return container;
   };
 }

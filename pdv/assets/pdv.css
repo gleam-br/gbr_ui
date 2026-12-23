@@ -1,0 +1,45 @@
+/* GBR UI PDV — White-Label POS Design System Stylesheet
+ * Imports base --gbr-* semantic token contract from gbr_ui/core and adds
+ * POS ergonomics (chip rail scrollbars + 58mm/80mm thermal receipt @media print).
+ */
+
+@import "../../core/assets/tokens.css";
+
+@layer base {
+  [data-scroll="chips"] {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  [data-scroll="chips"]::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media print {
+  [data-print="hide"] {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  [data-print="receipt"] {
+    position: static !important;
+    inset: auto !important;
+    width: 72mm !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 4mm !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11px !important;
+  }
+}

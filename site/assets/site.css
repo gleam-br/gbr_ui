@@ -1,0 +1,69 @@
+/* GBR UI Site v2.0 — White-Label Institutional & Direct-Sales SaaS Stylesheet
+ * Imports base --gbr-* semantic token contract from gbr_ui/core and adds
+ * editorial rhythm, atmospheric brand mesh, subtle grid, and smooth anchors.
+ */
+
+@import "../../core/assets/tokens.css";
+
+:root {
+  --gbr-site-max-w: 80rem;
+  --gbr-site-nav-h: 4rem;
+  --gbr-font-display: var(--gbr-font-sans);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  section[id] {
+    scroll-margin-top: calc(var(--gbr-site-nav-h) + 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.gbr-gradient-text {
+  background-image: linear-gradient(
+    110deg,
+    var(--gbr-brand-600),
+    var(--gbr-brand-500) 48%,
+    var(--gbr-action-600)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gbr-site-mesh {
+  background-image:
+    radial-gradient(
+      42rem 28rem at 12% 8%,
+      color-mix(in oklab, var(--gbr-brand-500) 11%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      38rem 26rem at 88% 18%,
+      color-mix(in oklab, var(--gbr-action-600) 11%, transparent),
+      transparent 72%
+    );
+}
+
+.gbr-site-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--gbr-border) 55%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--gbr-border) 55%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 32px 32px;
+}

@@ -1,11 +1,15 @@
 /**
- * Entrypoint javacript lib
+ * Entrypoint JavaScript para gbr_ui_storybook v2.0.
  */
 
-import {
-  render, decode, decode_field_try, decode_field, decode_field_optional
-} from "./gbr/ui/storybook.gleam";
-
+export { render } from "./gbr/ui/storybook.gleam";
 export {
-  render,decode, decode_field_try, decode_field, decode_field_optional
-};
+  text,
+  bool,
+  int,
+  float,
+  enum,
+  optional_text,
+  try_field,
+} from "./gbr/ui/storybook/args.gleam";
+export { surface, split_light_dark } from "./gbr/ui/storybook/decorator.gleam";
