@@ -1,5 +1,6 @@
 //// Canonical Lustre & O(1) Tailwind merge contract + performance tests.
 
+import gleam/float
 import gleam/int
 import gleam/string
 import gleam/time/duration
@@ -104,19 +105,18 @@ pub fn tailwind_merge_o1_per_token_performance_test() {
   let start_12 = now_nanoseconds()
   let Nil = run_merges(1000, tokens_12)
   let elapsed_12 = now_diff(start_12)
-
   let start_24 = now_nanoseconds()
   let Nil = run_merges(1000, tokens_24)
   let elapsed_24 = now_diff(start_24)
 
-  let denom = case elapsed_12 < 600 {
-    True -> 600
+  let max_elapsed = 600
+  let max_ratio = 1.0
+
+  let denom = case elapsed_12 < max_elapsed {
+    True -> max_elapsed
     False -> elapsed_12
   }
-
   let ratio = int.to_float(elapsed_24) /. int.to_float(denom)
-
-  // Linear O(1)/token scaling: doubling tokens stays < 2.8x (typically ~1.8x).
   let assertfx = fn(clause, msg) {
     case clause {
       True -> should.be_true(True)
@@ -126,8 +126,14 @@ pub fn tailwind_merge_o1_per_token_performance_test() {
       }
     }
   }
-  assertfx({ elapsed_24 < 600 }, string.inspect(elapsed_24) <> " < 500")
-  assertfx({ ratio <. 1.0 }, string.inspect(ratio) <> " < 1.0")
+  assertfx(
+    { elapsed_24 < max_elapsed },
+    string.inspect(elapsed_24) <> " < " <> int.to_string(max_elapsed),
+  )
+  assertfx(
+    { ratio <. max_ratio },
+    string.inspect(ratio) <> " < " <> float.to_string(max_ratio),
+  )
 }
 
 fn run_merges(remaining: Int, tokens: List(lustre.UILustre)) -> Nil {
